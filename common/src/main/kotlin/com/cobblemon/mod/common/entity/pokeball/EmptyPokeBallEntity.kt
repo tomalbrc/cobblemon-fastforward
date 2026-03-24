@@ -61,6 +61,7 @@ import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerEntity
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.util.Mth
@@ -172,7 +173,7 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
         world: Level,
         ownerEntity: LivingEntity,
         entityType: EntityType<out EmptyPokeBallEntity> = EMPTY_POKEBALL
-    ): super(entityType, ownerEntity, world) {
+    ): super(entityType, ownerEntity, world, pokeBall.item.defaultInstance) {
         this.pokeBall = pokeBall
     }
 
@@ -187,11 +188,11 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                 discard()
                 val player = this.owner as? ServerPlayer
                 if (player?.isCreative == false) {
-                    spawnAtLocation(defaultItem)
+                    spawnAtLocation(owner?.level() as ServerLevel, defaultItem)
                 }
             }
         } else {
-            setNoGravity(false)
+            isNoGravity = false
             deltaMovement = Vec3.ZERO
         }
     }
@@ -205,12 +206,14 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                 val owner = owner
 
                 if (!pokemonEntity.pokemon.isWild()) {
-                    owner?.sendSystemMessage(lang("capture.not_wild", pokemonEntity.exposedSpecies.translatedName).red())
+                    // TODO: 1.21.4
+                    if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.not_wild", pokemonEntity.exposedSpecies.translatedName).red())
                     return drop()
                 }
 
                 if (!UncatchableProperty.isCatchable(pokemonEntity)) {
-                    owner?.sendSystemMessage(lang("capture.cannot_be_caught").red())
+                    // TODO: 1.21.4
+                    if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.cannot_be_caught").red())
                     return drop()
                 }
 
@@ -220,7 +223,8 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                     val hitBattlePokemon = hitActor?.activePokemon?.find { it.battlePokemon?.effectedPokemon?.entity == pokemonEntity }
 
                     if (throwerActor == null) {
-                        owner.sendSystemMessage(lang("capture.in_battle", pokemonEntity.exposedSpecies.translatedName).red())
+                        // TODO: 1.21.4
+                        if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.in_battle", pokemonEntity.exposedSpecies.translatedName).red())
                         return drop()
                     }
 
@@ -229,13 +233,15 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                     }
 
                     if (battle.format.battleType != BattleTypes.SINGLES || hitActor.pokemonList.count { it.health > 0 } > 1) {
-                        owner.sendSystemMessage(lang("capture.not_single").red())
+                        // TODO: 1.21.4
+                        if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.not_single").red())
                         return drop()
                     }
 
                     val canFitForcedAction = throwerActor.canFitForcedAction()
                     if (!canFitForcedAction) {
-                        owner.sendSystemMessage(lang("capture.not_your_turn").red())
+                        // TODO: 1.21.4
+                        if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.not_your_turn").red())
                         return drop()
                     }
 
@@ -245,14 +251,15 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                         lang(
                             "capture.attempted_capture",
                             throwerActor.getName(),
-                            pokeBall.item().description,
+                            pokeBall.item().descriptionId,
                             pokemonEntity.exposedSpecies.translatedName
                         ).yellow()
                     )
                     battle.sendUpdate(BattleCaptureStartPacket(pokeBall.name, aspects, hitBattlePokemon.getPNX()))
                     throwerActor.forceChoose(ForcePassActionResponse())
                 } else if (pokemonEntity.isBusy) {
-                    owner?.sendSystemMessage(lang("capture.busy", pokemonEntity.exposedSpecies.translatedName).red())
+                    // TODO: 1.21.4
+                    if (owner is ServerPlayer) owner.sendSystemMessage(lang("capture.busy", pokemonEntity.exposedSpecies.translatedName).red())
                     return drop()
                 } else if (owner is ServerPlayer && BattleRegistry.getBattleByParticipatingPlayer(owner) != null) {
                     owner.sendSystemMessage(lang("you_in_battle").red())
@@ -283,7 +290,7 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
         val owner = owner
         discard()
         val player = owner?.takeIf { it is ServerPlayer } as? ServerPlayer
-        if (player?.isCreative != true) spawnAtLocation(defaultItem)
+        if (player?.isCreative != true) spawnAtLocation(owner?.level() as ServerLevel, defaultItem)
         return
     }
 

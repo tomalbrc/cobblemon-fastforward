@@ -58,7 +58,8 @@ fun blitk(
     blend: Boolean = true,
     scale: Float = 1F
 ) {
-    RenderSystem.setShader { GameRenderer.getPositionTexShader() }
+    // TODO: 1.21.4
+    //RenderSystem.setShader { GameRenderer.getPositionTexShader() }
     texture?.run { RenderSystem.setShaderTexture(0, this) }
     if (blend) {
         RenderSystem.enableBlend()
@@ -219,7 +220,8 @@ fun drawPosablePortrait(
     b: Float = 1F,
     a: Float = 1F
 ) {
-    RenderSystem.applyModelViewMatrix()
+    // TODO: 1.21.4
+    //RenderSystem.applyModelViewMatrix()
     matrixStack.pushPose()
     matrixStack.translate(0.0, PORTRAIT_DIAMETER.toDouble() + 2.0, 0.0)
     matrixStack.scale(scale, scale, -scale)
@@ -293,7 +295,8 @@ fun drawProfile(
     partialTicks: Float,
     scale: Float = 20F
 ) {
-    RenderSystem.applyModelViewMatrix()
+    // TODO: 1.21.4
+    //RenderSystem.applyModelViewMatrix()
     matrixStack.scale(scale, scale, -scale)
 
     val sprite = VaryingModelRepository.getSprite(resourceIdentifier, state, SpriteType.PROFILE)
@@ -356,7 +359,8 @@ fun renderSprite(matrixStack: PoseStack, sprite: ResourceLocation) {
     matrix.pose().translate(-1f, 0f, 0f)
 
     RenderSystem.setShaderTexture(0, sprite)
-    RenderSystem.setShader(GameRenderer::getPositionTexShader)
+    // TODO: 1.21.4
+    //RenderSystem.setShader(GameRenderer::getPositionTexShader)
 
     val buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
 

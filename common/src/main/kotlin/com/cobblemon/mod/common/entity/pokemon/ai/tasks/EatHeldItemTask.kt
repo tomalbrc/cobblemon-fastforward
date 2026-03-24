@@ -29,6 +29,7 @@ import net.minecraft.world.entity.ai.behavior.Behavior
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.Consumable
 
 
 class EatHeldItemTask(entity: PokemonEntity) : Behavior<PokemonEntity>(
@@ -103,7 +104,9 @@ class EatHeldItemTask(entity: PokemonEntity) : Behavior<PokemonEntity>(
                         }
                     }
                 } else if ((itemConfig?.fullnessValue ?: 0) > 0 && this.timelastEaten > 0 && entity.random.nextFloat() < 0.4f) {
-                    entity.playSound(entity.getEatingSound(itemStack), 1.0f, 1.0f)
+                    itemStack.get(DataComponents.CONSUMABLE)?.sound?.let {
+                        entity.playSound(it.value(), 1.0f, 1.0f)
+                    }
                     world.broadcastEntityEvent(entity, 45.toByte())
                     spawnFoodParticles(entity, itemStack)
                 }

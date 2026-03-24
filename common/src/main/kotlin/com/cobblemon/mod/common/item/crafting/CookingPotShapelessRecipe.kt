@@ -64,15 +64,15 @@ class CookingPotShapelessRecipe(
         companion object {
             private val CODEC: MapCodec<CookingPotShapelessRecipe> = RecordCodecBuilder.mapCodec { instance ->
                 instance.group(
-                    Codec.STRING.optionalFieldOf("group", "").forGetter { it.group },
+                    Codec.STRING.optionalFieldOf("group", "").forGetter { it.group() },
                     CookingPotBookCategory.CODEC.fieldOf("category").orElse(CookingPotBookCategory.MISC).forGetter { it.category },
                     ItemStack.STRICT_CODEC.fieldOf("result").forGetter { it.result },
-                    Ingredient.CODEC_NONEMPTY.listOf().fieldOf("ingredients").flatXmap({ list ->
-                        val ingredients = list.filter { !it.isEmpty }.toTypedArray()
+                    Ingredient.NON_AIR_HOLDER_SET_CODEC.listOf().fieldOf("ingredients").flatXmap({ list ->
+                        val ingredients = list.toTypedArray()
                         when {
                             ingredients.isEmpty() -> DataResult.error { "No ingredients for shapeless recipe" }
                             ingredients.size > 9 -> DataResult.error { "Too many ingredients for shapeless recipe" }
-                            else -> DataResult.success(NonNullList.of(Ingredient.EMPTY, *ingredients))
+                            else -> DataResult.success(NonNullList.of(ingredients, *ingredients))
                         }
                     }, { DataResult.success(it) }).forGetter { it.ingredients },
                     TagKey.codec(Registries.ITEM).fieldOf("seasoningTag").orElse(CobblemonItemTags.EMPTY).forGetter { recipe -> recipe.seasoningTag },

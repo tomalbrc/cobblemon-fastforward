@@ -105,7 +105,7 @@ class PartyOverlay : Gui(Minecraft.getInstance()) {
 
     fun resetAttachedToast() {
         val minecraft = Minecraft.getInstance()
-        minecraft.toasts.clear()
+        minecraft.toastManager.clear()
         starterToast.nextVisibility = Toast.Visibility.SHOW
         attachedToast = false
     }
@@ -137,7 +137,7 @@ class PartyOverlay : Gui(Minecraft.getInstance()) {
             ) {
                 if (!this.attachedToast) {
                     // Adding starter toast on start and connect of client to server.
-                    minecraft.toasts.addToast(this.starterToast)
+                    minecraft.toastManager.addToast(this.starterToast)
                     this.attachedToast = true
                 }
             }

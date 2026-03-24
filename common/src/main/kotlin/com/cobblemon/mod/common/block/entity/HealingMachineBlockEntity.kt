@@ -145,7 +145,8 @@ class HealingMachineBlockEntity(
             val party = npc?.party
             if (party != null) {
                 party.heal()
-                npc.sendSystemMessage(lang("healingmachine.healed").green()) // An NPC can read text, right?
+                // TODO: 1.21.4, i don't think they can read anyway?
+                //npc.sendSystemMessage(lang("healingmachine.healed").green()) // An NPC can read text, right?
             }
         }
         updateBlockChargeLevel()

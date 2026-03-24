@@ -70,7 +70,7 @@ class PokemonItemRenderer : CobblemonBuiltinItemRenderer {
         val vertexConsumer: VertexConsumer =
             if (isEnchanted) {
                 VertexMultiConsumer.create(
-                    vertexConsumers.getBuffer(RenderType.entityGlintDirect()),
+                    vertexConsumers.getBuffer(RenderType.entityGlint()), // TODO: 1.21.4
                     vertexConsumers.getBuffer(renderLayer),
                 )
             } else {

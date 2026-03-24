@@ -18,6 +18,7 @@ import java.util.function.Function
 import net.minecraft.Util
 import net.minecraft.client.renderer.RenderStateShard
 import net.minecraft.client.renderer.RenderStateShard.*
+import net.minecraft.util.TriState
 
 object CobblemonRenderLayers {
     val BERRY_LAYER = run {
@@ -26,7 +27,7 @@ object CobblemonRenderLayers {
             .setShaderState(RENDERTYPE_CUTOUT_SHADER)
             .setTextureState(TextureStateShard(
                 cobblemonResource("textures/atlas/berries.png"),
-                false,
+                TriState.FALSE,
                 true
             ))
             .setCullState(NO_CULL)
@@ -47,7 +48,7 @@ object CobblemonRenderLayers {
         var multiPhaseParameters: RenderType.CompositeState =
             RenderType.CompositeState.builder()
                 .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                .setTextureState(TextureStateShard(texture, false, false))
+                .setTextureState(TextureStateShard(texture, TriState.FALSE, false))
                 .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                 .setCullState(RenderStateShard.NO_CULL)
                 .setLightmapState(LIGHTMAP)
@@ -69,7 +70,7 @@ object CobblemonRenderLayers {
         val multiPhaseParameters =
             RenderType.CompositeState.builder()
                 .setShaderState(RENDERTYPE_ENTITY_CUTOUT_SHADER)
-                .setTextureState(TextureStateShard(texture, false, false))
+                .setTextureState(TextureStateShard(texture, TriState.FALSE, false))
                 .setTransparencyState(NO_TRANSPARENCY)
                 .setLightmapState(LIGHTMAP)
                 .setOverlayState(OVERLAY)

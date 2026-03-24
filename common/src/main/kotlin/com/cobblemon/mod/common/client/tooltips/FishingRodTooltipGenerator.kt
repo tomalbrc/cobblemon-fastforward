@@ -44,7 +44,7 @@ object FishingRodTooltipGenerator : TooltipGenerator() {
         itemRegistry?.let { registry ->
             baitComponent?.stack?.item?.descriptionId
                 ?.let { // maybe this can be simplified to not use the FishingBaits to get the stack and just use PokerodItem to get the stack since we have it already
-                    val baitDescription = "cobblemon.pokerod.bait".asTranslated(it.copy().gray(), PokerodItem.getBaitStackOnRod(stack).count)
+                    val baitDescription = "cobblemon.pokerod.bait".asTranslated(Component.translatable(it).gray(), PokerodItem.getBaitStackOnRod(stack).count)
                     resultLines.add(baitDescription)
                 }
         }

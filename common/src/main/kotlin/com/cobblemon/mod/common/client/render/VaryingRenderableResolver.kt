@@ -239,8 +239,9 @@ class AnimatedModelTextureSupplier(
 
         for (x in 0..<texture1.width) {
             for (y in 0..<texture1.height) {
-                val color1 = texture1.getPixelRGBA(x,y).toRGBA()
-                val color2 = texture2.getPixelRGBA(x,y).toRGBA()
+                // TODO: 1.21.4
+                val color1 = texture1.getPixel(x,y).toRGBA()
+                val color2 = texture2.getPixel(x,y).toRGBA()
 
                 var newRed : Int
                 var newGreen : Int

@@ -17,13 +17,13 @@ class JeiBrewingStandRecipe(
     private val recipe: BrewingStandRecipe,
     private val id: ResourceLocation
 ) : IJeiBrewingRecipe {
-
+    // TODO: 1.21.4
     override fun getPotionInputs(): List<ItemStack> {
-        return recipe.bottle.items.asList()
+        return recipe.bottle.items().map { it.value().defaultInstance }.toList()
     }
-
+    // TODO: 1.21.4
     override fun getIngredients(): List<ItemStack> {
-        return recipe.input.items.asList()
+        return recipe.input.items().map { it.value().defaultInstance }.toList()
     }
 
     override fun getPotionOutput(): ItemStack {

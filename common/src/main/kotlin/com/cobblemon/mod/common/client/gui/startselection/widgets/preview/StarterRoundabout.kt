@@ -86,7 +86,9 @@ class StarterRoundabout(
         return super.mouseClicked(pMouseX, pMouseY, pButton)
     }
 
-    override fun clicked(mouseX: Double, mouseY: Double): Boolean {
+    // TODO: 1.21.4
+    // override?
+    fun clicked(mouseX: Double, mouseY: Double): Boolean {
         return this.active && this.visible && this.isHovered()
     }
 

@@ -24,15 +24,16 @@ object TeamMemberAddNotificationHandler : ClientNetworkPacketHandler<TeamMemberA
         if (CobblemonClient.teamData.multiBattleTeamMembers.any { it.uuid == packet.teamMemberUUID }) {
             return //already knows about the new member
         }
-        var newMember = ClientMultiBattleTeamMember(packet.teamMemberUUID, packet.teamMemberName)
+        val newMember = ClientMultiBattleTeamMember(packet.teamMemberUUID, packet.teamMemberName)
         CobblemonClient.teamData.multiBattleTeamMembers.add(newMember)
         ClientPlayerIcon.update(newMember.uuid)
 
-        client.player?.sendSystemMessage(
+        client.player?.displayClientMessage(
             lang(
                 "team.join.other",
                 newMember.name.copy().aqua(),
-            ).green()
+            ).green(),
+            false
         )
     }
 }

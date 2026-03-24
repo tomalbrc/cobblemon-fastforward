@@ -39,7 +39,7 @@ abstract class CobblemonBlockingKeyBinding(
         } else if (!isDown) {
             wasDown = false
         } else if (wasDown) {
-            timeDown += Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(false)
+            timeDown += Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
         }
     }
 }

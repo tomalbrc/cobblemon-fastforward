@@ -28,8 +28,8 @@ class SinisterTeaItem : Item(
                         .alwaysEdible()
                         .nutrition(0)
                         .saturationModifier(0.0f)
-                        .usingConvertsTo(Items.BOWL)
                         .build())
+                .usingConvertsTo(Items.BOWL)
 ) {
     override fun finishUsingItem(stack: ItemStack, world: Level, user: LivingEntity): ItemStack {
         if (!world.isClientSide) {

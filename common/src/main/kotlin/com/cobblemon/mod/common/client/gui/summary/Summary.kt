@@ -744,8 +744,8 @@ class Summary private constructor(party: Collection<Pokemon?>, private val edita
     override fun onClose() {
         if (Cobblemon.config.enableDebugKeys) {
             val model = VaryingModelRepository.getPoser(selectedPokemon.species.resourceIdentifier, modelWidget.state)
-            Minecraft.getInstance().player?.sendSystemMessage(Component.literal("Profile Translation: ${model.profileTranslation}"))
-            Minecraft.getInstance().player?.sendSystemMessage(Component.literal("Profile Scale: ${model.profileScale}"))
+            Minecraft.getInstance().player?.displayClientMessage(Component.literal("Profile Translation: ${model.profileTranslation}"), false)
+            Minecraft.getInstance().player?.displayClientMessage(Component.literal("Profile Scale: ${model.profileScale}"), false)
             Cobblemon.LOGGER.info("override var profileTranslation = Vec3d(${model.profileTranslation.x}, ${model.profileTranslation.y}, ${model.profileTranslation.z})")
             Cobblemon.LOGGER.info("override var profileScale = ${model.profileScale}F")
         }

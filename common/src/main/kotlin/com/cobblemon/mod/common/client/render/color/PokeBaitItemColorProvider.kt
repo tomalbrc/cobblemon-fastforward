@@ -9,11 +9,17 @@
 package com.cobblemon.mod.common.client.render.color
 
 import com.cobblemon.mod.common.CobblemonItemComponents
-import net.minecraft.client.color.item.ItemColor
+import com.mojang.serialization.MapCodec
+import net.minecraft.client.color.item.ItemTintSource
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 
-object PokeBaitItemColorProvider : ItemColor {
-    override fun getColor(stack: ItemStack, layer: Int): Int {
+object PokeBaitItemColorProvider : ItemTintSource {
+    val CODEC: MapCodec<PokeBaitItemColorProvider> = MapCodec.unit(PokeBaitItemColorProvider)
+    val layer = 0
+
+    override fun calculate(stack: ItemStack, clientLevel: ClientLevel?, livingEntity: LivingEntity?): Int {
         val colourComponent = stack.get(CobblemonItemComponents.FOOD_COLOUR) ?: return -1
 
         val primaryColor = colourComponent.colours.getOrNull(0)
@@ -28,5 +34,9 @@ object PokeBaitItemColorProvider : ItemColor {
         } ?: -1
 
         return colour
+    }
+
+    override fun type(): MapCodec<out ItemTintSource> {
+        return CODEC
     }
 }

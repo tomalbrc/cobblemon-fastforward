@@ -102,7 +102,7 @@ class CampfireBlockEntityRenderer(ctx: BlockEntityRendererProvider.Context) : Bl
 
         blockRenderer.modelRenderer.renderModel(
             poseStack.last(),
-            multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state, false)),
+            multiBufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state)), // TODO: 1.21.4
             state,
             bakedModel,
             red,

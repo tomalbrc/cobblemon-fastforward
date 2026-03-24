@@ -19,6 +19,7 @@ import net.minecraft.client.model.AnimationUtils
 import net.minecraft.client.model.HumanoidModel
 import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.player.AbstractClientPlayer
+import net.minecraft.client.renderer.entity.state.PlayerRenderState
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.HumanoidArm
 import net.minecraft.world.phys.Vec3
@@ -43,7 +44,7 @@ object MountedPlayerRenderer {
     )
 
     fun animate(
-        model: HumanoidModel<AbstractClientPlayer>,
+        model: HumanoidModel<PlayerRenderState>,
         pokemonEntity: PokemonEntity,
         player: AbstractClientPlayer,
         headYaw: Float,

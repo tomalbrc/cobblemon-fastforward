@@ -88,7 +88,7 @@ object PartyTutorialToasts {
         val minecraft = Minecraft.getInstance()
         if (!toastAttached) {
             toast.nextVisibility = Toast.Visibility.SHOW
-            minecraft.toasts.addToast(toast)
+            minecraft.toastManager.addToast(toast)
             toastAttached = true
         }
     }

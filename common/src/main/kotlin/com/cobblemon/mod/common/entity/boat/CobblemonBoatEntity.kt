@@ -20,6 +20,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.server.level.ServerEntity
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.tags.FluidTags
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.vehicle.Boat
@@ -32,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.WoodType
 
 @Suppress("unused")
-open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) : Boat(entityType, world) {
+open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) : Boat(entityType, world, {Items.PAPER}) { // TODO: 1.21.4 item supplier
 
     constructor(world: Level) : this(CobblemonEntities.BOAT, world)
 
@@ -63,8 +64,6 @@ open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) :
      */
     val baseBlock: Block get() = this.boatType.baseBlock
 
-    override fun getDropItem(): Item = this.boatType.boatItem
-
     override fun getAddEntityPacket(entityTrackerEntry: ServerEntity): Packet<ClientGamePacketListener> = ClientboundAddEntityPacket(this, entityTrackerEntry)
 
     override fun defineSynchedData(builder: SynchedEntityData.Builder) {
@@ -82,20 +81,12 @@ open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) :
         nbt.put(TYPE_KEY, StringTag.valueOf(this.boatType.name))
     }
 
-    override fun setVariant(type: Type) {
-        throw UnsupportedOperationException("The vanilla boat type is not present in the Cobblemon implementation use the boatType property")
-    }
-
-    override fun getVariant(): Type {
-        return Type.BAMBOO //have to return something here as otherwise it breaks vanilla interactions (e.g. player getting into boat)
-    }
-
     override fun getSinglePassengerXOffset(): Float = this.boatType.mountedOffset
 
     override fun checkFallDamage(heightDifference: Double, onGround: Boolean, state: BlockState, landedPosition: BlockPos) {
         val accessor = this.accessor()
         accessor.setFallVelocity(this.deltaMovement.y)
-        if (!this.isPassenger()) {
+        if (!this.isPassenger) {
             return
         }
         if (!this.level().getFluidState(this.blockPosition().below()).`is`(FluidTags.WATER) && heightDifference < 0.0) {
@@ -109,18 +100,23 @@ open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) :
             return
         }
         this.causeFallDamage(this.fallDistance, 1F, this.damageSources().fall())
-        if (this.level().isClientSide || this.isRemoved) {
+        val level = this.level()
+        if (level.isClientSide || this.isRemoved) {
             return
         }
-        this.kill()
-        if (this.level().gameRules.getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-            repeat(3) {
-                this.spawnAtLocation(this.boatType.baseBlock)
-            }
-            repeat(2) {
-                this.spawnAtLocation(Items.STICK)
+
+        if (level is ServerLevel) {
+            this.kill(level)
+            if (level.gameRules.getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                repeat(3) {
+                    this.spawnAtLocation(level, this.boatType.baseBlock)
+                }
+                repeat(2) {
+                    this.spawnAtLocation(level, Items.STICK)
+                }
             }
         }
+
     }
 
     protected fun accessor(): BoatEntityAccessor = this as BoatEntityAccessor
@@ -133,3 +129,4 @@ open class CobblemonBoatEntity(entityType: EntityType<out Boat>, world: Level) :
     }
 
 }
+

@@ -20,71 +20,94 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.ItemStack
 import kotlin.math.min
 
-class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, PosableEntityModel<NPCEntity>>(context, PosableNPCModel(), 0.5f) {
-    override fun getTextureLocation(entity: NPCEntity): ResourceLocation {
-        return VaryingModelRepository.getTexture(entity.resourceIdentifier, (entity.delegate as NPCClientDelegate))
-    }
+class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, NPCRenderState, PosableEntityModel<NPCEntity>>(context, PosableNPCModel(), 0.5f) {
 
     private val heldItemRenderer = HeldItemRenderer()
 
-    override fun scale(livingEntity: NPCEntity, poseStack: PoseStack, partialTickTime: Float) {
-        poseStack.scale(livingEntity.renderScale, livingEntity.renderScale, livingEntity.renderScale)
+    // 1. Tell Minecraft which state class to use
+    override fun createRenderState(): NPCRenderState {
+        return NPCRenderState()
     }
 
+    override fun extractRenderState(entity: NPCEntity, state: NPCRenderState, partialTick: Float) {
+        super.extractRenderState(entity, state, partialTick)
+
+        val clientDelegate = entity.delegate as NPCClientDelegate
+
+        state.clientDelegate = clientDelegate
+        state.resourceIdentifier = entity.resourceIdentifier
+        state.renderScale = entity.renderScale
+        state.modelScale = entity.npc.modelScale
+        state.deathTime = entity.deathTime
+
+        clientDelegate.currentAspects = entity.aspects
+        clientDelegate.updatePartialTicks(partialTick)
+
+        this.shadowRadius = kotlin.math.min(
+            (entity.boundingBox.maxX - entity.boundingBox.minX),
+            (entity.boundingBox.maxZ - entity.boundingBox.minZ)
+        ).toFloat() / 1.5F
+    }
+
+    // state.renderScale
+
     override fun render(
-        entity: NPCEntity,
-        entityYaw: Float,
-        partialTicks: Float,
+        state: NPCRenderState,
         poseMatrix: PoseStack,
         buffer: MultiBufferSource,
         packedLight: Int
     ) {
-        val aspects = entity.aspects
-        val clientDelegate = entity.delegate as NPCClientDelegate
-        clientDelegate.currentAspects = aspects
-        shadowRadius = min((entity.boundingBox.maxX - entity.boundingBox.minX), (entity.boundingBox.maxZ) - (entity.boundingBox.minZ)).toFloat() / 1.5F
-        val model = VaryingModelRepository.getPoser(entity.resourceIdentifier, clientDelegate)
+        val clientDelegate = state.clientDelegate ?: return
+        val resourceId = state.resourceIdentifier ?: return
+
+        val model = VaryingModelRepository.getPoser(resourceId, clientDelegate)
         this.model.posableModel = model
         model.context = this.model.context
-        this.model.setupEntityTypeContext(entity)
-        this.model.context.put(RenderContext.TEXTURE, getTextureLocation(entity))
-        clientDelegate.updatePartialTicks(partialTicks)
 
-        model.setLayerContext(buffer, clientDelegate, VaryingModelRepository.getLayers(entity.resourceIdentifier, clientDelegate))
+        //this.model.setupEntityTypeContext(state)
+
+        this.model.context.put(RenderContext.TEXTURE, getTextureLocation(state))
+
+        model.setLayerContext(buffer, clientDelegate, VaryingModelRepository.getLayers(resourceId, clientDelegate))
 
         poseMatrix.pushPose()
-        poseMatrix.scale(entity.npc.modelScale, entity.npc.modelScale, entity.npc.modelScale)
-        super.render(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
+
+        poseMatrix.scale(state.modelScale, state.modelScale, state.modelScale)
+        poseMatrix.scale(state.renderScale, state.renderScale, state.renderScale)
+
+        super.render(state, poseMatrix, buffer, packedLight)
         poseMatrix.popPose()
+
         model.red = 1F
         model.green = 1F
         model.blue = 1F
         model.resetLayerContext()
 
-        if (entity.deathTime < 1) {
-            //Render Held Item
-            heldItemRenderer.renderOnModel(
-                entity.mainHandItem,
-                clientDelegate,
-                poseMatrix,
-                buffer,
-                packedLight,
-                false,
-                entity
-            )
+        if (state.deathTime < 1) {
+            //heldItemRenderer.renderOnModel(
+            //    state.mainHandItem,
+            //    clientDelegate,
+            //    poseMatrix,
+            //    buffer,
+            //    packedLight,
+            //    false,
+            //    /* entity/state = */ null
+            //)
         }
-
-//        if (this.shouldRenderLabel(entity)) {
-//            this.renderLabelIfPresent(entity, entity.displayName, poseMatrix, buffer, packedLight)
-//        }
     }
 
-    override fun shouldShowName(entity: NPCEntity): Boolean {
-        if (entity.hideNameTag) {
+    override fun getTextureLocation(livingEntityRenderState: NPCRenderState): ResourceLocation? {
+        return livingEntityRenderState.resourceIdentifier
+    }
+
+    override fun shouldShowName(livingEntity: NPCEntity, d: Double): Boolean {
+        if (livingEntity.hideNameTag) {
             return false
         }
-        return super.shouldShowName(entity)
+
+        return super.shouldShowName(livingEntity, d)
     }
 }

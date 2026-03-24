@@ -59,6 +59,7 @@ import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.phys.Vec3
 import org.joml.Vector4f
 import com.cobblemon.mod.common.item.CampfirePotItem
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.entity.player.StackedItemContents
 import java.util.*
 
@@ -145,7 +146,7 @@ class CampfireBlockEntity(pos: BlockPos, state: BlockState) : BaseContainerBlock
         }
 
         fun serverTick(level: Level, pos: BlockPos, state: BlockState, campfireBlockEntity: CampfireBlockEntity) {
-            if (level.isClientSide) return
+            if (level.isClientSide || level !is ServerLevel) return
 
             var hasChanged = false
 
@@ -154,7 +155,7 @@ class CampfireBlockEntity(pos: BlockPos, state: BlockState) : BaseContainerBlock
             fun <T : CookingPotRecipeBase> fetchRecipe(
                 recipeType: RecipeType<T>
             ): Optional<RecipeHolder<CookingPotRecipeBase>> {
-                val optional = level.recipeManager.getRecipeFor(recipeType, craftingInput, level)
+                val optional = level.recipeAccess().getRecipeFor(recipeType, craftingInput, level)
                 @Suppress("UNCHECKED_CAST")
                 return optional.map { it as RecipeHolder<CookingPotRecipeBase> }
             }
@@ -311,8 +312,8 @@ class CampfireBlockEntity(pos: BlockPos, state: BlockState) : BaseContainerBlock
         fun consumeItem(slot: Int) {
             val itemInSlot = getItem(slot)
             if (!itemInSlot.isEmpty) {
-                if (itemInSlot.item.hasCraftingRemainingItem()) {
-                    remainderItems[itemInSlot.item.craftingRemainingItem!!] = (remainderItems[itemInSlot.item.craftingRemainingItem!!] ?: 0) + 1
+                if (itemInSlot.item.craftingRemainder != null) {
+                    remainderItems[itemInSlot.item.craftingRemainder.item!!] = (remainderItems[itemInSlot.item.craftingRemainder.item!!] ?: 0) + 1
                 }
                 itemInSlot.shrink(1)
                 if (itemInSlot.count <= 0) setItem(slot, ItemStack.EMPTY)

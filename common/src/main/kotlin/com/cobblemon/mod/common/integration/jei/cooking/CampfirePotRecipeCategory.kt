@@ -64,8 +64,8 @@ class CampfirePotRecipeCategory(registration: IRecipeCategoryRegistration) : IRe
 
     override fun getRecipeType(): RecipeType<CookingPotRecipeBase?>? = RECIPE_TYPE
     override fun getTitle(): Component? = lang("container.campfire_pot")
-    override fun getBackground(): IDrawable? = campfirePotBackground
-    override fun getIcon(): IDrawable? = campfirePotIcon
+    override fun getBackground(): IDrawable = campfirePotBackground
+    override fun getIcon(): IDrawable = campfirePotIcon
 
     override fun setRecipe(
         builder: IRecipeLayoutBuilder,

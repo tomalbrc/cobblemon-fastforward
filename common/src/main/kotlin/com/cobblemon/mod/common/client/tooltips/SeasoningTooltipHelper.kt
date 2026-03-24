@@ -46,16 +46,18 @@ val rideBoostSeasoningHeader by lazy { lang("seasoning_ride_boosts_info_header")
 
 private fun recipeUsesProcessor(stack: ItemStack, processorType: String): Boolean {
     val level = Minecraft.getInstance().level ?: return false
-    val recipeManager = level.recipeManager
+    val recipeManager = level.recipeAccess()
 
-    val allCookingRecipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_COOKING) +
-            recipeManager.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_SHAPELESS)
+    // TODO: 1.21.4
+    //val allCookingRecipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_COOKING) +
+    //        recipeManager.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_SHAPELESS)
 
-    return allCookingRecipes
-        .any { recipe ->
-            stack.item == recipe.value.result.item &&
-                    recipe.value.seasoningProcessors.any { it.type == processorType }
-        }
+    //return allCookingRecipes
+    //    .any { recipe ->
+    //        stack.item == recipe.value.result.item &&
+    //                recipe.value.seasoningProcessors.any { it.type == processorType }
+    //    }
+    return false
 }
 
 fun itemTakesSeasoningData(stack: ItemStack): Boolean {

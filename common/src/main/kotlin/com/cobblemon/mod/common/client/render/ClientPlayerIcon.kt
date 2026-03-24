@@ -113,7 +113,8 @@ abstract class ClientPlayerIcon(expiryTime: Int? = null) {
     /** Sets the shading and gl states of the quad then queues for drawing. */
     private fun drawTag(poseStack: PoseStack) {
         // texture
-        RenderSystem.setShader { GameRenderer.getPositionTexColorShader() }
+        // TODO: 1.21.4
+        //RenderSystem.setShader { GameRenderer.getPositionTexColorShader() }
         RenderSystem.setShaderTexture(0, texture)
         RenderSystem.setShaderColor(1f, 1f, 1f, alpha)
 

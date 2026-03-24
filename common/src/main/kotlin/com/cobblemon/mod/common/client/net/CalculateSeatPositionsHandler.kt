@@ -79,7 +79,7 @@ object CalculateSeatPositionsHandler : ClientNetworkPacketHandler<CalculateSeatP
         val form = species.getForm(packet.aspects)
         val scale = form.baseScale
 
-        var text = "Seats:".text()
+        val text = "Seats:".text()
         for ((index, seatRanges) in seatData) {
             val x = String.format(FORMAT, ((seatRanges.minX + seatRanges.maxX) / 2 * scale))
             val y = String.format(FORMAT, ((seatRanges.minY + seatRanges.maxY) / 2 * -1 * scale)) // Y is inverted between model and world
@@ -97,6 +97,7 @@ object CalculateSeatPositionsHandler : ClientNetworkPacketHandler<CalculateSeatP
                 it.style = it.style.withClickEvent(ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, str))
             })
         }
-        Minecraft.getInstance().player!!.sendSystemMessage(text)
+
+        Minecraft.getInstance().player!!.displayClientMessage(text, false)
     }
 }

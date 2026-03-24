@@ -86,7 +86,8 @@ fun drawProfilePokemon(
     headPitch: Float = 0f,
     blockLight: Int = 13
 ) {
-    RenderSystem.applyModelViewMatrix()
+    // TODO: 1.21.4
+    //RenderSystem.applyModelViewMatrix()
     matrixStack.scale(scale, scale, -scale)
 
     val sprite = VaryingModelRepository.getSprite(species, state, SpriteType.PROFILE)

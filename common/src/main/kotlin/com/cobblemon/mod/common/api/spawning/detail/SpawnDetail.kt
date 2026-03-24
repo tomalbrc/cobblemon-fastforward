@@ -98,12 +98,12 @@ abstract class SpawnDetail : ModDependant {
         validBiomes.clear()
 
         // Calculate in advance what biomes of this world the spawn detail is valid for.
-        biomeRegistry.holders().forEach { holder ->
-            val key = holder.unwrapKey().orElse(null) ?: return@forEach
-            if (conditions.isEmpty() || conditions.any { it.biomes == null || it.biomes!!.isEmpty() || it.biomes!!.any { it.fits(holder) } }) {
-                if (anticonditions.isEmpty() || anticonditions.none { it.biomes != null && it.biomes!!.any { it.fits(holder) } }) {
-                    if (compositeCondition?.isBiomeValid(holder) != false) {
-                        validBiomes.add(key.location())
+        biomeRegistry.keySet().forEach { holder ->
+            val key = biomeRegistry.get(holder).orElseThrow()
+            if (conditions.isEmpty() || conditions.any { it.biomes == null || it.biomes!!.isEmpty() || it.biomes!!.any { it.fits(key) } }) {
+                if (anticonditions.isEmpty() || anticonditions.none { it.biomes != null && it.biomes!!.any { it.fits(key) } }) {
+                    if (compositeCondition?.isBiomeValid(key) != false) {
+                        validBiomes.add(holder)
                     }
                 }
             }

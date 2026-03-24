@@ -31,46 +31,46 @@ import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 
 fun renderScaledGuiItemIcon(itemStack: ItemStack, x: Double, y: Double, scale: Double = 1.0, zTranslation: Float = 100.0F, matrixStack: PoseStack? = null) {
-    val itemRenderer = Minecraft.getInstance().itemRenderer
-    val textureManager = Minecraft.getInstance().textureManager
-    val model = itemRenderer.getModel(itemStack, null, null, 0)
-
-    textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false)
-    RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS)
-    RenderSystem.enableBlend()
-    RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
-    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
-    //TODO Make sure this doesnt break anything
-    val modelViewStack = matrixStack ?: PoseStack()
-    modelViewStack.pushPose()
-    modelViewStack.translate(x, y, (zTranslation + 0).toDouble())
-    modelViewStack.translate(8.0 * scale, 8.0 * scale, 0.0)
-    modelViewStack.scale(1.0F, -1.0F, 1.0F)
-    modelViewStack.scale(16.0F * scale.toFloat(), 16.0F * scale.toFloat(), 16.0F * scale.toFloat())
-    RenderSystem.applyModelViewMatrix()
-
-    val stack = matrixStack ?: PoseStack()
-    val immediate = Minecraft.getInstance().renderBuffers().bufferSource()
-    val bl = !model.usesBlockLight()
-    if (bl) Lighting.setupForFlatItems()
-
-    itemRenderer.render(
-        itemStack,
-        ItemDisplayContext.GUI,
-        false,
-        stack,
-        immediate,
-        15728880,
-        OverlayTexture.NO_OVERLAY,
-        model
-    )
-
-    immediate.endBatch()
-    RenderSystem.enableDepthTest()
-    if (bl) Lighting.setupFor3DItems()
-
-    modelViewStack.popPose()
-    RenderSystem.applyModelViewMatrix()
+    //val itemRenderer = Minecraft.getInstance().itemRenderer
+    //val textureManager = Minecraft.getInstance().textureManager
+    //val model = itemRenderer.getModel(itemStack, null, null, 0)
+//
+    //textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false)
+    //RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS)
+    //RenderSystem.enableBlend()
+    //RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
+    //RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
+    ////TODO Make sure this doesnt break anything
+    //val modelViewStack = matrixStack ?: PoseStack()
+    //modelViewStack.pushPose()
+    //modelViewStack.translate(x, y, (zTranslation + 0).toDouble())
+    //modelViewStack.translate(8.0 * scale, 8.0 * scale, 0.0)
+    //modelViewStack.scale(1.0F, -1.0F, 1.0F)
+    //modelViewStack.scale(16.0F * scale.toFloat(), 16.0F * scale.toFloat(), 16.0F * scale.toFloat())
+    //RenderSystem.applyModelViewMatrix()
+//
+    //val stack = matrixStack ?: PoseStack()
+    //val immediate = Minecraft.getInstance().renderBuffers().bufferSource()
+    //val bl = !model.usesBlockLight()
+    //if (bl) Lighting.setupForFlatItems()
+//
+    //itemRenderer.render(
+    //    itemStack,
+    //    ItemDisplayContext.GUI,
+    //    false,
+    //    stack,
+    //    immediate,
+    //    15728880,
+    //    OverlayTexture.NO_OVERLAY,
+    //    model
+    //)
+//
+    //immediate.endBatch()
+    //RenderSystem.enableDepthTest()
+    //if (bl) Lighting.setupFor3DItems()
+//
+    //modelViewStack.popPose()
+    //RenderSystem.applyModelViewMatrix()
 }
 
 fun getDepletableRedGreen(

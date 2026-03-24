@@ -22,15 +22,16 @@ class BrewingStandJeiProvider : CobblemonJeiProvider {
 
     override fun registerRecipes(registration: IRecipeRegistration) {
         val recipeManger =
-            Minecraft.getInstance().level?.recipeManager ?: throw IllegalStateException("Recipe manager not found")
+            Minecraft.getInstance().level?.recipeAccess() ?: throw IllegalStateException("Recipe manager not found")
 
-        val allBrewingRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
+        // TODO: 1.21.4
+        //val allBrewingRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
 
-        val jeiRecipes = allBrewingRecipes.map { entry ->
-            JeiBrewingStandRecipe(entry.value, entry.id)
-        }
+        //val jeiRecipes = allBrewingRecipes.map { entry ->
+        //    JeiBrewingStandRecipe(entry.value, entry.id)
+        //}
 
-        registration.addRecipes(RecipeTypes.BREWING, jeiRecipes)
+        //registration.addRecipes(RecipeTypes.BREWING, jeiRecipes)
     }
 
     override fun registerRecipeCatalsysts(registration: IRecipeCatalystRegistration) { }

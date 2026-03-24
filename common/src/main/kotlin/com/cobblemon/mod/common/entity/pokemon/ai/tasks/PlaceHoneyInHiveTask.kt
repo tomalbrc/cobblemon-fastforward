@@ -10,15 +10,21 @@ package com.cobblemon.mod.common.entity.pokemon.ai.tasks
 
 import com.cobblemon.mod.common.CobblemonMemories
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
+import com.cobblemon.mod.common.mixin.accessor.BeehiveBlockEntityAccessor
 import com.cobblemon.mod.common.util.getMemorySafely
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.PathfinderMob
 import net.minecraft.world.entity.ai.behavior.OneShot
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder
 import net.minecraft.world.entity.ai.behavior.declarative.Trigger
 import net.minecraft.world.entity.ai.memory.MemoryModuleType
 import net.minecraft.world.entity.ai.memory.MemoryStatus
+import net.minecraft.world.entity.animal.Bee
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.block.BeehiveBlock
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity
+import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.phys.Vec3
 
 object PlaceHoneyInHiveTask {
@@ -74,3 +80,35 @@ object PlaceHoneyInHiveTask {
         return false
     }
 }
+
+private fun BeehiveBlockEntity.addOccupant(bee: PokemonEntity) {
+    if ((this as BeehiveBlockEntityAccessor).stored.size < 3) {
+        bee.stopRiding()
+        bee.ejectPassengers()
+        bee.dropLeash()
+        this.storeBee(BeehiveBlockEntity.Occupant.of(bee))
+        if (this.level != null) {
+            val blockPos = this.blockPos
+            this.level!!.playSound(
+                null as Player?,
+                blockPos.x.toDouble(),
+                blockPos.y.toDouble(),
+                blockPos.z.toDouble(),
+                SoundEvents.BEEHIVE_ENTER,
+                SoundSource.BLOCKS,
+                1.0f,
+                1.0f
+            )
+
+            this.level!!.gameEvent(
+                GameEvent.BLOCK_CHANGE,
+                blockPos,
+                GameEvent.Context.of(bee, this.blockState)
+            )
+        }
+
+        bee.discard()
+        setChanged()
+    }
+}
+

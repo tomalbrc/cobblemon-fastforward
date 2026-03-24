@@ -96,8 +96,9 @@ class PokedexGUI private constructor(
          */
         fun open(pokedex: ClientPokedexManager, type: PokedexType, species: ResourceLocation? = null, blockPos: BlockPos? = null) {
             if(Dexes.dexEntryMap.isEmpty()){
-                Minecraft.getInstance().player?.sendSystemMessage(
-                    Component.literal("§cError: No Pokedex regions available.")
+                Minecraft.getInstance().player?.displayClientMessage(
+                    Component.literal("§cError: No Pokedex regions available."),
+                    false
                 )
                 return
             }
@@ -431,7 +432,7 @@ class PokedexGUI private constructor(
                     entry = entries.first()
                 }
                 setSelectedEntry(entry)
-                scrollScreen.scrollAmount = (entries.indexOf(entry).toDouble() / entries.size.toDouble()) * scrollScreen.maxScroll
+                scrollScreen.setScrollAmount((entries.indexOf(entry).toDouble() / entries.size.toDouble()) * scrollScreen.maxScrollAmount())
             } else {
                 setSelectedEntry(entries.first())
             }
@@ -545,7 +546,7 @@ class PokedexGUI private constructor(
                     (tabInfoElement as AbilitiesWidget).abilitiesList = form.abilities.sortedBy { it is HiddenAbility }.map { ability -> ability.template }
                     (tabInfoElement as AbilitiesWidget).selectedAbilitiesIndex = 0
                     (tabInfoElement as AbilitiesWidget).setAbility()
-                    (tabInfoElement as AbilitiesWidget).scrollAmount = 0.0
+                    (tabInfoElement as AbilitiesWidget).setScrollAmount(0.0)
 
                     if ((tabInfoElement as AbilitiesWidget).abilitiesList.size > 1) {
                         addRenderableWidget((tabInfoElement as AbilitiesWidget).leftButton)
@@ -590,7 +591,7 @@ class PokedexGUI private constructor(
         when (tabInfoIndex) {
             TAB_DESCRIPTION -> {
                 (tabInfoElement as DescriptionWidget).setText(textToShowInDescription)
-                (tabInfoElement as DescriptionWidget).scrollAmount = 0.0
+                (tabInfoElement as DescriptionWidget).setScrollAmount(0.0)
             }
         }
     }

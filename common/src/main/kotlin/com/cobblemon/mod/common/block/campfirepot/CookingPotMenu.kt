@@ -118,7 +118,7 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
         recipe: RecipeHolder<*>,
         serverLevel: ServerLevel,
         inventory: Inventory
-    ): PostPlaceAction! {
+    ): PostPlaceAction {
         val recipeValue = recipe.value()
         if (recipeValue is CookingPotRecipeBase) {
             @Suppress("UNCHECKED_CAST")

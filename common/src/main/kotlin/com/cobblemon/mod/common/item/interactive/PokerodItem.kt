@@ -203,8 +203,8 @@ class PokerodItem(val pokeRodId: ResourceLocation, settings: Properties) : Fishi
         } else { // if the bobber is not out yet
 
             if (!world.isClientSide) {
-                val lureLevel = world.enchantmentRegistry.getHolder(Enchantments.LURE).map { EnchantmentHelper.getItemEnchantmentLevel(it, itemStack) }.orElse(0)
-                val luckLevel = world.enchantmentRegistry.getHolder(Enchantments.LUCK_OF_THE_SEA).map { EnchantmentHelper.getItemEnchantmentLevel(it, itemStack) }.orElse(0)
+                val lureLevel = world.enchantmentRegistry.get(Enchantments.LURE).map { EnchantmentHelper.getItemEnchantmentLevel(it, itemStack) }.orElse(0)
+                val luckLevel = world.enchantmentRegistry.get(Enchantments.LUCK_OF_THE_SEA).map { EnchantmentHelper.getItemEnchantmentLevel(it, itemStack) }.orElse(0)
 
                 val bobberEntity = PokeRodFishingBobberEntity(
                     user,
@@ -236,13 +236,13 @@ class PokerodItem(val pokeRodId: ResourceLocation, settings: Properties) : Fishi
         return InteractionResult.SUCCESS
     }
 
-    override fun getEnchantmentValue(): Int {
-        return 1
-    }
-
-    override fun getDescriptionId(): String {
-        return "item.cobblemon.poke_rod"
-    }
+    // TODO: 1.21.4
+    //override fun getEnchantmentValue(): Int {
+    //    return 1
+    //}
+    //override fun getDescriptionId(): String {
+    //    return "item.cobblemon.poke_rod"
+    //}
 
     private fun playAttachSound(entity: Entity) {
         entity.playSound(CobblemonSounds.FISHING_BAIT_ATTACH, 1F, 1F)

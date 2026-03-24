@@ -10,22 +10,26 @@ package com.cobblemon.mod.common.client.render.color
 
 import com.cobblemon.mod.common.CobblemonItemComponents
 import com.cobblemon.mod.common.api.cooking.getColourMixFromRideStatBoosts
+import com.cobblemon.mod.common.client.pot.CookingQuality
 import com.mojang.serialization.MapCodec
+import net.minecraft.ChatFormatting
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.util.ARGB
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 
 
 object AprijuiceItemColorProvider : ItemTintSource {
     val CODEC: MapCodec<AprijuiceItemColorProvider> = MapCodec.unit(AprijuiceItemColorProvider)
+    val layer = 0
 
     private const val JUICE_INDEX = 1
 
     fun defaultColor(): Int = 1;
 
     override fun calculate(stack: ItemStack, clientLevel: ClientLevel?, livingEntity: LivingEntity?): Int {
-        //if (layer == 0) return -1
+        if (layer == 0) return -1
 
         // todo we are not coloring the leaf anymore
         /*if (layer == LEAF_INDEX) {
@@ -35,11 +39,10 @@ object AprijuiceItemColorProvider : ItemTintSource {
                 CookingQuality.MEDIUM -> ChatFormatting.YELLOW.color
                 CookingQuality.HIGH -> ChatFormatting.GREEN.color
             }
-
             color?.let { return ARGB.opaque(color) }
         }*/
 
-        //if (layer == JUICE_INDEX) {
+        if (layer == JUICE_INDEX) {
             val rideBoostsComponent = stack.get(CobblemonItemComponents.RIDE_BOOST) ?: return -1
             if (rideBoostsComponent.boosts.isEmpty()) return -1
             val highestBoost = rideBoostsComponent.boosts.maxOf { it.value }
@@ -47,12 +50,12 @@ object AprijuiceItemColorProvider : ItemTintSource {
             if (highestRidingStats.isEmpty()) return -1
             val colorMix = getColourMixFromRideStatBoosts(highestRidingStats)
             if (colorMix != null) return colorMix
-        //}
+        }
 
         return -1
     }
 
-    override fun type(): MapCodec<out ItemTintSource?> {
+    override fun type(): MapCodec<out ItemTintSource> {
         return CODEC;
     }
 }

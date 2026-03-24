@@ -11,15 +11,13 @@ package com.cobblemon.mod.common.item
 import com.cobblemon.mod.common.util.cobblemonResource
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.EquipmentSlot
-import net.minecraft.world.item.Equipable
 
-class WearableItem(val name: String): CobblemonItem(Properties()), Equipable {
+class WearableItem(val name: String): CobblemonItem(Properties().equippable(EquipmentSlot.HEAD)) {
     companion object {
         const val MODEL_PATH = "item/wearable"
     }
 
+    // TODO: 1.21.4
     fun getModel3d(): ResourceLocation = cobblemonResource("${MODEL_PATH}/${this.name}")
     fun getModel2d(): ResourceLocation = cobblemonResource(this.name)
-
-    override fun getEquipmentSlot(): EquipmentSlot { return EquipmentSlot.HEAD }
 }

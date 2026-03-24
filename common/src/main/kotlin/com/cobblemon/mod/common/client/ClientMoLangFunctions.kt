@@ -58,7 +58,7 @@ object ClientMoLangFunctions {
             val max = params.getInt(1)
             time in min..max
         },
-        "say" to java.util.function.Function { params -> Minecraft.getInstance().player?.sendSystemMessage(params.getString(0).text()) ?: Unit },
+        "say" to java.util.function.Function { params -> Minecraft.getInstance().player?.displayClientMessage(params.getString(0).text(), false) ?: Unit },
     )
 
     val animationFunctions = hashMapOf<String, Function<PosableModel, Function<MoParams, Any>>>(

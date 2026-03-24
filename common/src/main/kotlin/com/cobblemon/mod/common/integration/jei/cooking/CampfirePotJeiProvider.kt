@@ -22,13 +22,14 @@ class CampfirePotJeiProvider : CobblemonJeiProvider {
     }
 
     override fun registerRecipes(registration: IRecipeRegistration) {
-        val recipeManger = Minecraft.getInstance().level?.recipeManager ?: throw IllegalStateException("Recipe manager not found")
+        val recipeManger = Minecraft.getInstance().level?.recipeAccess() ?: throw IllegalStateException("Recipe manager not found")
 
-        val shapelessRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_SHAPELESS).map { it.value }
-        val cookingRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_COOKING).map { it.value }
+        // TODO: 1.21.4
+        //val shapelessRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_SHAPELESS).map { it.value }
+        //val cookingRecipes = recipeManger.getAllRecipesFor(CobblemonRecipeTypes.COOKING_POT_COOKING).map { it.value }
 
-        registration.addRecipes(CampfirePotRecipeCategory.RECIPE_TYPE, shapelessRecipes)
-        registration.addRecipes(CampfirePotRecipeCategory.RECIPE_TYPE, cookingRecipes)
+        //registration.addRecipes(CampfirePotRecipeCategory.RECIPE_TYPE, shapelessRecipes)
+        //registration.addRecipes(CampfirePotRecipeCategory.RECIPE_TYPE, cookingRecipes)
     }
 
     override fun registerRecipeCatalsysts(registration: IRecipeCatalystRegistration) {

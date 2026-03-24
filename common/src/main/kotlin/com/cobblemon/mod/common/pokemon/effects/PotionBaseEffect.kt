@@ -127,7 +127,7 @@ class PotionBaseEffect(
         }
 
         override fun onEffectStarted(entity: LivingEntity) {
-            this.effect.value().applyEffectTick(entity, this.upgrade?.amplifier ?: this.amplifier)
+            this.effect.value().onEffectStarted(entity, this.upgrade?.amplifier ?: this.amplifier)
         }
 
         @Suppress("CAST_NEVER_SUCCEEDS")

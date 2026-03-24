@@ -15,6 +15,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.display.RecipeDisplay
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 
 interface CookingPotRecipeBase : Recipe<CraftingInput> {
@@ -24,10 +27,13 @@ interface CookingPotRecipeBase : Recipe<CraftingInput> {
     val seasoningTag: TagKey<Item>
     val seasoningProcessors: List<SeasoningProcessor>
 
-    override fun getGroup() = groupName
+    override fun group() = groupName
     override fun matches(input: CraftingInput, level: Level): Boolean
     fun category() = category
-    override fun getResultItem(registries: HolderLookup.Provider) = this.result
+
+    override fun display(): List<RecipeDisplay>? {
+        return listOf(ShapelessCraftingRecipeDisplay(listOf(), SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
+    }
 
     override fun assemble(input: CraftingInput, registries: HolderLookup.Provider): ItemStack {
         return result.copy()
@@ -38,9 +44,4 @@ interface CookingPotRecipeBase : Recipe<CraftingInput> {
             processor.apply(stack, seasoning)
         }
     }
-
-    override fun getToastSymbol(): ItemStack? {
-        return ItemStack(CobblemonItems.CAMPFIRE_POT_RED)
-    }
-
 }

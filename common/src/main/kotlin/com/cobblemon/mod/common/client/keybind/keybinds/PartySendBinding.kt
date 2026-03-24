@@ -53,7 +53,7 @@ object PartySendBinding : CobblemonBlockingKeyBinding(
     override fun onTick() {
         if (wasDown) {
             if (heldDownSeconds < 100) {
-                heldDownSeconds += Minecraft.getInstance().timer.getGameTimeDeltaPartialTick(false)
+                heldDownSeconds += Minecraft.getInstance().deltaTracker.getGameTimeDeltaPartialTick(false)
             }
         } else {
             heldDownSeconds = 0F

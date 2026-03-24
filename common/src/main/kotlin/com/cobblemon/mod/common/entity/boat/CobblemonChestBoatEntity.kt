@@ -12,6 +12,7 @@ import com.cobblemon.mod.common.CobblemonEntities
 import net.minecraft.core.NonNullList
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.resources.ResourceKey
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.Containers
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
@@ -30,9 +31,11 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.storage.loot.LootTable
+import java.util.*
 
 @Suppress("unused")
-class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>, world: Level) : CobblemonBoatEntity(entityType, world), HasCustomInventoryScreen, ContainerEntity {
+class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>, world: Level) :
+    CobblemonBoatEntity(entityType, world), HasCustomInventoryScreen, ContainerEntity {
 
     constructor(world: Level) : this(CobblemonEntities.CHEST_BOAT, world)
 
@@ -52,7 +55,7 @@ class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>,
         player.openMenu(this)
         if (!player.level().isClientSide) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player)
-            PiglinAi.angerNearbyPiglins(player, true)
+            PiglinAi.angerNearbyPiglins(player.level() as ServerLevel, player, true)
         }
     }
 
@@ -68,9 +71,9 @@ class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>,
         this.readChestVehicleSaveData(compound, this.registryAccess())
     }
 
-    public override fun destroy(source: DamageSource) {
-        this.destroy(this.getDropItem())
-        this.chestVehicleDestroyed(source, this.level(), this)
+    public override fun destroy(serverLevel: ServerLevel, source: DamageSource) {
+        this.destroy(serverLevel, this.getDropItem())
+        this.chestVehicleDestroyed(source, serverLevel, this)
     }
 
     override fun remove(reason: RemovalReason) {
@@ -95,7 +98,7 @@ class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>,
             val interactionResult: InteractionResult = this.interactWithContainerVehicle(player)
             if (interactionResult.consumesAction()) {
                 this.gameEvent(GameEvent.CONTAINER_OPEN, player)
-                PiglinAi.angerNearbyPiglins(player, true)
+                PiglinAi.angerNearbyPiglins(player.level() as ServerLevel, player, true)
             }
 
             return interactionResult
@@ -129,16 +132,22 @@ class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>,
         return ChestMenu.threeRows(syncId, playerInventory, this)
     }
 
-    override fun getLootTable() = lootTableId
+    override fun getLootTable(): Optional<ResourceKey<LootTable>> = Optional.ofNullable(lootTableId)
 
-    override fun setLootTable(lootTable: ResourceKey<LootTable>?) {
-        this.lootTableId = lootTable
+    override fun getContainerLootTable(): ResourceKey<LootTable>? {
+        return this.lootTableId
     }
 
-    override fun getLootTableSeed(): Long = this.lootTableSeed
+    override fun setContainerLootTable(resourceKey: ResourceKey<LootTable>?) {
+        this.lootTableId = resourceKey;
+    }
 
-    override fun setLootTableSeed(lootTableSeed: Long) {
-        this.lootTableSeed = lootTableSeed
+    override fun getContainerLootTableSeed(): Long {
+        return lootTableSeed
+    }
+
+    override fun setContainerLootTableSeed(l: Long) {
+        this.lootTableSeed = l
     }
 
     override fun getItemStacks(): NonNullList<ItemStack> = this.inventory
@@ -147,7 +156,8 @@ class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>,
         this.inventory = this.emptyInventory()
     }
 
-    override fun getDropItem(): Item = this.boatType.chestBoatItem
+    // TODO: 1.21.4
+    //override fun getDropItem(): Item = this.boatType.chestBoatItem
 
     private fun emptyInventory(): NonNullList<ItemStack> = NonNullList.withSize(INVENTORY_SLOTS, ItemStack.EMPTY)
 
