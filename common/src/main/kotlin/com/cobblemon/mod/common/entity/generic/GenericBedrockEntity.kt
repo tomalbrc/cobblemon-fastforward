@@ -33,6 +33,8 @@ import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.network.syncher.SynchedEntityData
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerEntity
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.Pose
 import net.minecraft.world.level.Level
@@ -144,5 +146,13 @@ class GenericBedrockEntity(world: Level) : Entity(CobblemonEntities.GENERIC_BEDR
         super.tick()
         delegate.tick(this)
         schedulingTracker.update(1/20F)
+    }
+
+    override fun hurtServer(
+        serverLevel: ServerLevel,
+        damageSource: DamageSource,
+        f: Float
+    ): Boolean {
+        TODO("Not yet implemented")
     }
 }

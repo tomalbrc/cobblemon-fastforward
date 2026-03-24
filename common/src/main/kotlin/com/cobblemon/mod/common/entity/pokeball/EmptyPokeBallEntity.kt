@@ -364,7 +364,7 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                             val blockState = level().getBlockState(blockPos)
                             val leashKnot = LeashFenceKnotEntity.getOrCreateKnot(level(), blockPos)
                             leashKnot?.discard()
-                            pokemon.dropLeash(true, true)
+                            pokemon.dropLeash()
                             level().sendBlockUpdated(blockPos, blockState, blockState, 3)
                         }
 

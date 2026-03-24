@@ -10,7 +10,7 @@ package com.cobblemon.mod.common
 
 import java.util.function.Supplier
 import net.minecraft.client.color.block.BlockColor
-import net.minecraft.client.color.item.ItemColor
+import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.particle.ParticleProvider
@@ -36,7 +36,7 @@ interface CobblemonClientImplementation {
 
     fun registerBlockRenderType(layer: RenderType, vararg blocks: Block)
 
-    fun registerItemColors(provider: ItemColor, vararg items: Item)
+    fun registerItemColors(provider: ItemTintSource, vararg items: Item)
 
     fun registerBlockColors(provider: BlockColor, vararg blocks: Block)
 

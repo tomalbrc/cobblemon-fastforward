@@ -12,17 +12,14 @@ import com.cobblemon.mod.common.Cobblemon
 import com.cobblemon.mod.common.block.MedicinalLeekBlock
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemNameBlockItem
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.PlaceOnWaterBlockItem
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.ClipContext
 import net.minecraft.world.level.Level
 
-class MedicinalLeekItem(block: MedicinalLeekBlock, settings: Properties) : ItemNameBlockItem(block, settings) {
+class MedicinalLeekItem(block: MedicinalLeekBlock, settings: Properties) : BlockItem(block, settings) {
 
     init {
         Cobblemon.implementation.registerCompostable(this, .65F)
@@ -30,8 +27,8 @@ class MedicinalLeekItem(block: MedicinalLeekBlock, settings: Properties) : ItemN
 
     override fun useOn(context: UseOnContext): InteractionResult = InteractionResult.PASS
 
-    override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
-        val blockHitResult = PlaceOnWaterBlockItem.getPlayerPOVHitResult(world, user, ClipContext.Fluid.SOURCE_ONLY)
+    override fun use(world: Level, user: Player, hand: InteractionHand): InteractionResult {
+        val blockHitResult = getPlayerPOVHitResult(world, user, ClipContext.Fluid.SOURCE_ONLY)
         val blockHitResult2 = blockHitResult.withPosition(blockHitResult.blockPos.above())
         val placeResult = this.place(BlockPlaceContext(UseOnContext(user, hand, blockHitResult2)))
         val stack = user.getItemInHand(hand)
@@ -43,7 +40,7 @@ class MedicinalLeekItem(block: MedicinalLeekBlock, settings: Properties) : ItemN
         }
 
          */
-        return InteractionResultHolder(placeResult, stack)
+        return placeResult
     }
 
 }

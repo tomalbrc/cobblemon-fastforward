@@ -29,10 +29,10 @@ import net.minecraft.client.gui.Gui
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.player.Input
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
+import net.minecraft.world.entity.player.Input
 import kotlin.math.max
 
 class RideControlsOverlay : Gui(Minecraft.getInstance()) {
@@ -203,7 +203,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                 disableHorizontalMovementKeys,
                 showJumpKey,
                 showSneakKey,
-                minecraft.player?.input,
+                minecraft.player?.input?.keyPresses,
                 centerX,
                 centerY / 2,
                 controlsFadeFrames / CONTROLS_FADE_FRAMES
@@ -362,7 +362,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                 height = 28,
                 width = 28,
                 textureHeight = 56,
-                vOffset = if (input?.up ?: false) 28 else 0,
+                vOffset = if (input?.forward ?: false) 28 else 0,
                 scale = HALF_SCALE,
                 alpha = opacity
             )
@@ -375,7 +375,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                 height = 28,
                 width = 20,
                 textureHeight = 56,
-                vOffset = if (input?.down ?: false) 28 else 0,
+                vOffset = if (input?.backward ?: false) 28 else 0,
                 scale = HALF_SCALE,
                 alpha = opacity
             )
@@ -434,7 +434,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                     height = 32,
                     width = 56,
                     textureHeight = 64,
-                    vOffset = if (input?.shiftKeyDown ?: false) 32 else 0,
+                    vOffset = if (input?.shift ?: false) 32 else 0,
                     scale = HALF_SCALE,
                     alpha = opacity
                 )
@@ -447,7 +447,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                     height = 32,
                     width = 56,
                     textureHeight = 64,
-                    vOffset = if (input?.jumping ?: false) 32 else 0,
+                    vOffset = if (input?.jump ?: false) 32 else 0,
                     scale = HALF_SCALE,
                     alpha = opacity
                 )
@@ -462,7 +462,7 @@ class RideControlsOverlay : Gui(Minecraft.getInstance()) {
                     height = 32,
                     width = 72,
                     textureHeight = 64,
-                    vOffset = if ((if (showSneak) input?.shiftKeyDown else input?.jumping) ?: false) 32 else 0,
+                    vOffset = if ((if (showSneak) input?.shift else input?.jump) ?: false) 32 else 0,
                     scale = HALF_SCALE,
                     alpha = opacity
                 )

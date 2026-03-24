@@ -191,7 +191,7 @@ class OmniPathNodeMaker : NodeEvaluator() {
     }
 
     private fun tryFindFirstGroundNodeBelow(x: Int, y: Int, z: Int): Node? {
-        for (i in y - 1 downTo mob.level().minBuildHeight) {
+        for (i in y - 1 downTo mob.level().minY) {
             if (y - i > mob.maxFallDistance) {
                 return this.getBlockedNode(x, i, z)
             }
@@ -210,7 +210,7 @@ class OmniPathNodeMaker : NodeEvaluator() {
         var y = y
         var node = node
         --y
-        while (y > mob.level().minBuildHeight) {
+        while (y > mob.level().minY) {
             val pathType: PathType = this.getNodeType(this.mob, x, y, z)
             if (pathType != PathType.WATER) {
                 return node
@@ -403,7 +403,7 @@ class OmniPathNodeMaker : NodeEvaluator() {
             val connectingBlockPos = BlockPos.MutableBlockPos()
             // Downward non-diagonals
             for (direction in Direction.Plane.HORIZONTAL.iterator()) {
-                connectingBlockPos.set(node.asBlockPos().offset(direction.normal))
+                connectingBlockPos.set(node.asBlockPos().offset(direction.unitVec3i))
                 val blockState = currentContext.getCachedBlockState(connectingBlockPos)
                 val traversableByTangent = blockState.isPathfindable(PathComputationType.AIR)
                 val pathNode2 = getNode(node.x + direction.stepX, node.y - 1, node.z + direction.stepZ) ?: continue

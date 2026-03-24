@@ -204,13 +204,13 @@ class FossilMultiblockStructure (
                     stack?.shrink(1)
                     player.giveOrDropItemStack(
                         ItemStack(
-                            BuiltInRegistries.ITEM.get(
+                            BuiltInRegistries.ITEM.getValue(
                                 returnItem
                             )
                         ), false)
                 }
             }
-            return InteractionResult.sidedSuccess(world.isClientSide)
+            return InteractionResult.SUCCESS
         }
 
         // pure client instances dont know what a valid fossil is so this is my janky workaround
@@ -224,12 +224,12 @@ class FossilMultiblockStructure (
         entity.refreshDimensions()
         val width = entity.boundingBox.xsize
 
-        val idealPlace = pos.offset(directionToBehind.normal.multiply(ceil(width / 2.0).toInt() + 1))
+        val idealPlace = pos.offset(directionToBehind.unitVec3i.multiply(ceil(width / 2.0).toInt() + 1))
         var box = entity.getDimensions(Pose.STANDING).makeBoundingBox(idealPlace.center.subtract(0.0, 0.5, 0.0))
 
         for (i in 0..5) {
-            box = box.move(directionToBehind.normal.x.toDouble(), 0.0, directionToBehind.normal.z.toDouble())
-            val fixedPosition = makeSuitableY(world, idealPlace.offset(directionToBehind.normal.multiply(i + 1)), entity, box)
+            box = box.move(directionToBehind.unitVec3.x, 0.0, directionToBehind.unitVec3.z)
+            val fixedPosition = makeSuitableY(world, idealPlace.offset(directionToBehind.unitVec3i.multiply(i + 1)), entity, box)
             if (fixedPosition != null) {
                 entity.setPos(fixedPosition.center.subtract(0.0, 0.5, 0.0))
                 // TODO: Find a correct way to set the new entity's Yaw rotation. (Face away from the machine)

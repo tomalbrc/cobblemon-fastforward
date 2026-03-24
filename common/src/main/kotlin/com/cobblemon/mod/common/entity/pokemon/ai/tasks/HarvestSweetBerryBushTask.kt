@@ -73,7 +73,7 @@ class HarvestSweetBerryBushTask : Behavior<LivingEntity>(
         startTime += 1
         if (startTime == WAIT_TIME) {
             entity as PokemonEntity
-            val world = entity.level()
+            val world = entity.level() as ServerLevel
             if (!world.gameRules.getRule(GameRules.RULE_MOBGRIEFING).get()) {
                 return
             }

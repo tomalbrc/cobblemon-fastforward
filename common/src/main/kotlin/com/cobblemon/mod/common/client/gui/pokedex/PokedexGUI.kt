@@ -137,7 +137,7 @@ class PokedexGUI private constructor(
     lateinit var tabInfoElement: GuiEventListener
     var tabInfoIndex = TAB_DESCRIPTION
 
-    override fun renderBlurredBackground(delta: Float) {}
+    override fun renderBlurredBackground() {}
     override fun renderMenuBackground(context: GuiGraphics) {}
 
     public override fun init() {

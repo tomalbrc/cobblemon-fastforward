@@ -40,6 +40,7 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
@@ -144,7 +145,7 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
         val mutations = hashSetOf<Berry>()
         val treeEntity = world.getBlockEntity(pos) as BerryBlockEntity
         for (direction in this.lookupDirections) {
-            val redirectedPos = pos.offset(direction.normal)
+            val redirectedPos = pos.offset(direction.unitVec3i)
             val redirectedState = world.getBlockState(redirectedPos)
             val berryBlock = redirectedState.block as? BerryBlock ?: continue
             val berry = berryBlock.berry() ?: continue
@@ -213,7 +214,7 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
             return InteractionResult.PASS
         } else if (this.isMaxAge(state)) {
             return if (harvestBerry(world, state, pos, player)) {
-                InteractionResult.sidedSuccess(world.isClientSide)
+                InteractionResult.SUCCESS
             } else {
                 InteractionResult.PASS
             }
@@ -234,8 +235,17 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
     }
 
     @Deprecated("Deprecated in Java")
-    override fun updateShape(state: BlockState, direction: Direction, neighborState: BlockState, world: LevelAccessor, pos: BlockPos, neighborPos: BlockPos): BlockState {
-        return if (state.canSurvive(world, pos)) super.updateShape(state, direction, neighborState, world, pos, neighborPos) else Blocks.AIR.defaultBlockState()
+    override fun updateShape(
+        neighborState: BlockState,
+        world: LevelReader,
+        scheduledTickAccess: ScheduledTickAccess,
+        neighborPos: BlockPos,
+        direction: Direction,
+        pos: BlockPos,
+        state: BlockState,
+        randomSource: RandomSource
+    ): BlockState {
+        return if (state.canSurvive(world, pos)) super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource) else Blocks.AIR.defaultBlockState()
     }
 
     override fun setPlacedBy(world: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {
@@ -252,7 +262,7 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
         builder.add(IS_ROOTED)
     }
 
-    override fun getCloneItemStack(world: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
+    override fun getCloneItemStack(world: LevelReader, pos: BlockPos, state: BlockState, bl: Boolean): ItemStack {
         val berryItem = this.berry()?.item() ?: return ItemStack.EMPTY
         return ItemStack(berryItem)
     }

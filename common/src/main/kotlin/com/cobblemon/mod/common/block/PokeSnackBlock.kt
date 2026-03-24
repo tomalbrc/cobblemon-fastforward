@@ -25,11 +25,10 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.stats.Stats
 import net.minecraft.tags.ItemTags
-import net.minecraft.util.FastColor
+import net.minecraft.util.ARGB
 import net.minecraft.util.RandomSource
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
-import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.ItemEntity
@@ -193,7 +192,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
         level.sendBlockUpdated(pos, state, state, UPDATE_CLIENTS)
     }
 
-    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState): ItemStack {
+    override fun getCloneItemStack(level: LevelReader, pos: BlockPos, state: BlockState, bl: Boolean): ItemStack {
         val blockEntity = level.getBlockEntity(pos) as? PokeSnackBlockEntity ?: return ItemStack.EMPTY
         return blockEntity.toItemStack()
     }
@@ -211,7 +210,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
                     }
                 }
                 return playerEat(level, pos, state, player)
-            } else if (canBeLit(state) && player.mainHandItem.isEmpty && player.isCrouching()) {
+            } else if (canBeLit(state) && player.mainHandItem.isEmpty && player.isCrouching) {
                 player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack(getCandleById(state.getValue(CANDLE))))
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, level.random.nextFloat() * 0.4F + 0.8F)
                 level.setBlockAndUpdate(pos, state.setValue(CANDLE, 0))
@@ -221,7 +220,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
         return super.useWithoutItem(state, level, pos, player, hitResult)
     }
 
-    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): ItemInteractionResult {
+    override fun useItemOn(stack: ItemStack, state: BlockState, level: Level, pos: BlockPos, player: Player, hand: InteractionHand, hitResult: BlockHitResult): InteractionResult {
         if (!isLure) {
             if (stack.`is`(ItemTags.CANDLES) && !hasCandle(state)) {
                 val item = stack.getItem()
@@ -232,7 +231,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
                     level.setBlockAndUpdate(pos, state.setValue(CANDLE, getIdByCandle(candle)))
                     level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos)
                     player.awardStat(Stats.ITEM_USED.get(item))
-                    return ItemInteractionResult.SUCCESS
+                    return InteractionResult.SUCCESS
                 }
             }
 
@@ -253,10 +252,10 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
                     else stack.consume(1, player)
 
                     level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos)
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                    return InteractionResult.SUCCESS
                 } else if (stack.isEmpty() && isCandleLit(state)) {
                     extinguishCandle(player, state, level, pos)
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                    return InteractionResult.SUCCESS
                 }
             }
         }
@@ -278,9 +277,9 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
 
         if (isLure && random.nextInt(5) == 0) {
             val tint = getTint(level, pos)
-            val red = FastColor.ARGB32.red(tint) / 255F
-            val green = FastColor.ARGB32.green(tint) / 255F
-            val blue = FastColor.ARGB32.blue(tint) / 255F
+            val red = ARGB.red(tint) / 255F
+            val green = ARGB.green(tint) / 255F
+            val blue = ARGB.blue(tint) / 255F
 
             for (i in 0..<random.nextInt(1) + 1) {
                 level.addParticle(
@@ -342,7 +341,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
         val bites = state.getValue(BITES) as Int
         val newBites =
             if (isLure) {
-                val pokeSnackBlockEntity = level.getBlockEntity(pos) as PokeSnackBlockEntity? ?: return
+                val pokeSnackBlockEntity = level.getBlockEntity(pos) as? PokeSnackBlockEntity? ?: return
                 pokeSnackBlockEntity.amountSpawned += 1
 
                 floor(pokeSnackBlockEntity.amountSpawned / PokeSnackBlockEntity.SPAWNS_PER_BITE.toDouble()).toInt()
@@ -359,7 +358,7 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
             level.setBlock(pos, state.setValue(BITES, newBites) as BlockState, UPDATE_ALL)
         }
 
-        level.playSound(null, player?.blockPosition() ?: pos, SoundEvents.GENERIC_EAT, if (player != null) SoundSource.PLAYERS else SoundSource.NEUTRAL)
+        level.playSound(null, player?.blockPosition() ?: pos, SoundEvents.GENERIC_EAT.value(), if (player != null) SoundSource.PLAYERS else SoundSource.NEUTRAL)
         spawnEatParticles(level, pos)
 
         player?.let {
@@ -379,9 +378,9 @@ class PokeSnackBlock(settings: Properties, val isLure: Boolean): BaseEntityBlock
         setCandleLit(level, state, pos, false)
         level.addParticle(
             ParticleTypes.SMOKE,
-            pos.getX().toDouble() + CANDLE_PARTICLE_POSITION.x(),
-            pos.getY().toDouble() + CANDLE_PARTICLE_POSITION.y(),
-            pos.getZ().toDouble() + CANDLE_PARTICLE_POSITION.z(),
+            pos.x.toDouble() + CANDLE_PARTICLE_POSITION.x(),
+            pos.y.toDouble() + CANDLE_PARTICLE_POSITION.y(),
+            pos.z.toDouble() + CANDLE_PARTICLE_POSITION.z(),
             0.0,
             0.1,
             0.0

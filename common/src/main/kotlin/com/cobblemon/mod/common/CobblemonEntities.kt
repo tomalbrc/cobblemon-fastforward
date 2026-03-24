@@ -18,6 +18,7 @@ import com.cobblemon.mod.common.entity.pokeball.EmptyPokeBallEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.cobblemon.mod.common.platform.PlatformRegistry
 import com.cobblemon.mod.common.util.cobblemonResource
+import com.cobblemon.mod.common.util.entityResource
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -34,65 +35,65 @@ object CobblemonEntities : PlatformRegistry<Registry<EntityType<*>>, ResourceKey
     override val resourceKey: ResourceKey<Registry<EntityType<*>>> = Registries.ENTITY_TYPE
     
     @JvmField
-    val POKEMON_KEY = cobblemonResource("pokemon")
+    val POKEMON_KEY = entityResource("pokemon")
     @JvmField
     val POKEMON: EntityType<PokemonEntity> = this.create(
-        POKEMON_KEY.path,
+        POKEMON_KEY.location(),
         EntityType.Builder.of({ _, world -> PokemonEntity(world) }, MobCategory.CREATURE)
-            .build(POKEMON_KEY.toString())
+            .build(POKEMON_KEY)
     )
 
     @JvmField
-    val EMPTY_POKEBALL_KEY = cobblemonResource("empty_pokeball")
+    val EMPTY_POKEBALL_KEY = entityResource("empty_pokeball")
     @JvmField
     val EMPTY_POKEBALL: EntityType<EmptyPokeBallEntity> = this.create(
-        EMPTY_POKEBALL_KEY.path,
+        EMPTY_POKEBALL_KEY.location(),
         EntityType.Builder.of({ _, world -> EmptyPokeBallEntity(PokeBalls.POKE_BALL, world) }, MobCategory.MISC)
-            .build(EMPTY_POKEBALL_KEY.toString())
+            .build(EMPTY_POKEBALL_KEY)
     )
 
     @JvmField
-    val BOAT_KEY = cobblemonResource("boat")
+    val BOAT_KEY = entityResource("boat")
     @JvmField
     val BOAT: EntityType<CobblemonBoatEntity> = this.create(
-        BOAT_KEY.path,
+        BOAT_KEY.location(),
         EntityType.Builder.of(::CobblemonBoatEntity, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
-            .build(BOAT_KEY.toString())
+            .build(BOAT_KEY)
     )
 
     @JvmField
-    val CHEST_BOAT_KEY = cobblemonResource("chest_boat")
+    val CHEST_BOAT_KEY = entityResource("chest_boat")
     @JvmField
     val CHEST_BOAT: EntityType<CobblemonChestBoatEntity> = this.create(
-        CHEST_BOAT_KEY.path,
+        CHEST_BOAT_KEY.location(),
         EntityType.Builder.of(::CobblemonChestBoatEntity, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
-            .build(CHEST_BOAT_KEY.toString())
+            .build(CHEST_BOAT_KEY)
     )
 
     @JvmField
-    val POKE_BOBBER_KEY = cobblemonResource("poke_bobber")
+    val POKE_BOBBER_KEY = entityResource("poke_bobber")
     @JvmField
     val POKE_BOBBER: EntityType<PokeRodFishingBobberEntity> = this.create(
-            POKE_BOBBER_KEY.path,
+            POKE_BOBBER_KEY.location(),
             EntityType.Builder.of(::PokeRodFishingBobberEntity, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10)
-                    .build(POKE_BOBBER_KEY.toString())
+                    .build(POKE_BOBBER_KEY)
     )
 
     @JvmField
-    val GENERIC_BEDROCK_ENTITY_KEY = cobblemonResource("generic_bedrock")
+    val GENERIC_BEDROCK_ENTITY_KEY = entityResource("generic_bedrock")
     @JvmField
     val GENERIC_BEDROCK_ENTITY: EntityType<GenericBedrockEntity> = this.create(
-        GENERIC_BEDROCK_ENTITY_KEY.path,
+        GENERIC_BEDROCK_ENTITY_KEY.location(),
         EntityType.Builder.of({ _, world -> GenericBedrockEntity(world) }, MobCategory.MISC)
-            .build(GENERIC_BEDROCK_ENTITY_KEY.toString())
+            .build(GENERIC_BEDROCK_ENTITY_KEY)
     )
 
     @JvmField
-    val NPC_KEY = cobblemonResource("npc")
+    val NPC_KEY = entityResource("npc")
     @JvmField
     val NPC: EntityType<NPCEntity> = create(
-        NPC_KEY.path,
-        EntityType.Builder.of({ _, world -> NPCEntity(world) }, MobCategory.CREATURE).build("$NPC_KEY")
+        NPC_KEY.location(),
+        EntityType.Builder.of({ _, world -> NPCEntity(world) }, MobCategory.CREATURE).build(entityResource("$NPC_KEY"))
     )
 
     fun registerAttributes(consumer: (EntityType<out LivingEntity>, AttributeSupplier.Builder) -> Unit) {

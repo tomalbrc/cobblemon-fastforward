@@ -70,7 +70,7 @@ class CookingPotScreen(
         )
     }
 
-    private val recipeBookComponent: RecipeBookComponent = RecipeBookComponent()
+    private val recipeBookComponent: RecipeBookComponent<*> = RecipeBookComponent()
     private var widthTooNarrow: Boolean = false
 
     private lateinit var cookButton: CookButton
@@ -213,7 +213,7 @@ class CookingPotScreen(
         this.recipeBookComponent.recipesUpdated()
     }
 
-    override fun getRecipeBookComponent(): RecipeBookComponent = this.recipeBookComponent
+    override fun getRecipeBookComponent(): RecipeBookComponent<*> = this.recipeBookComponent
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val progressX = leftPos + 96

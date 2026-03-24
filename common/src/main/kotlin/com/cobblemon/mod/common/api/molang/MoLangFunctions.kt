@@ -386,7 +386,7 @@ object MoLangFunctions {
         },
         "create_itemstack" to java.util.function.Function { params ->
             val itemId = params.getString(0).asIdentifierDefaultingNamespace()
-            val item = BuiltInRegistries.ITEM.get(itemId) ?: return@Function DoubleValue.ZERO
+            val item = BuiltInRegistries.ITEM.getValue(itemId) ?: return@Function DoubleValue.ZERO
             val count = params.getIntOrNull(1) ?: 1
             val itemStack = ItemStack(item, count)
             return@Function ObjectValue(itemStack)
@@ -429,7 +429,8 @@ object MoLangFunctions {
                     return@put DoubleValue.ZERO
                 } else {
                     val biome = world.getBiome(blockPos).value() as Biome
-                    return@put DoubleValue(biome.getPrecipitationAt(blockPos) == Biome.Precipitation.SNOW)
+                    // TODO: 1.21.4 -check if this is right
+                    return@put DoubleValue(biome.getPrecipitationAt(blockPos, blockPos.y) == Biome.Precipitation.SNOW)
                 }
             }
             map.put("is_chunk_loaded_at") { params ->
@@ -444,7 +445,7 @@ object MoLangFunctions {
                 val x = params.getInt(0)
                 val y = params.getInt(1)
                 val z = params.getInt(2)
-                val block = world.blockRegistry.get(params.getString(3).asIdentifierDefaultingNamespace())
+                val block = world.blockRegistry.getValue(params.getString(3).asIdentifierDefaultingNamespace())
                     ?: run {
                         Cobblemon.LOGGER.error("Unknown block: ${params.getString(3)}")
                         return@put DoubleValue.ZERO
@@ -611,7 +612,7 @@ object MoLangFunctions {
                     is ObjectValue<*> -> value.obj as? ItemStack
                     is StringValue -> {
                         val id = ResourceLocation.parse(value.value)
-                        val item = player.registryAccess().registryOrThrow(Registries.ITEM).get(id) ?: return@put DoubleValue.ZERO
+                        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(id) ?: return@put DoubleValue.ZERO
                         ItemStack(item)
                     }
                     else -> null
@@ -632,7 +633,7 @@ object MoLangFunctions {
                     is ObjectValue<*> -> value.obj as? ItemStack
                     is StringValue -> {
                         val id = ResourceLocation.parse(value.value)
-                        val item = player.registryAccess().registryOrThrow(Registries.ITEM).get(id) ?: return@put DoubleValue.ZERO
+                        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(id) ?: return@put DoubleValue.ZERO
                         ItemStack(item)
                     }
                     else -> null
@@ -862,7 +863,7 @@ object MoLangFunctions {
                     val statName = params.getString(0)
 
                     val resourceLocation = ResourceLocation.tryParse(statName) ?: return@put DoubleValue.ZERO
-                    val statResourceLocation = BuiltInRegistries.CUSTOM_STAT.get(resourceLocation) ?: return@put DoubleValue.ZERO
+                    val statResourceLocation = BuiltInRegistries.CUSTOM_STAT.getValue(resourceLocation) ?: return@put DoubleValue.ZERO
 
                     val exists = net.minecraft.stats.Stats.CUSTOM.contains(statResourceLocation)
                     if (!exists) return@put DoubleValue.ZERO
@@ -880,7 +881,7 @@ object MoLangFunctions {
     )
     val itemStackFunctions = mutableListOf<(ItemStack, RegistryAccess) -> HashMap<String, java.util.function.Function<MoParams, Any>>>(
         { stack, registryAccess ->
-            val itemRegistry = registryAccess.registryOrThrow(Registries.ITEM)
+            val itemRegistry = registryAccess.get(Registries.ITEM).orElseThrow().value()
             val holder = itemRegistry.wrapAsHolder(stack.item)
 
             val map = hashMapOf<String, java.util.function.Function<MoParams, Any>>()
@@ -898,8 +899,8 @@ object MoLangFunctions {
             map.put("has_enchantment") { params ->
                 val enchantmentId = params.getString(0).asIdentifierDefaultingNamespace()
                 val minLevel = params.getIntOrNull(1) ?: 1
-                val enchantmentRegistry = registryAccess.registryOrThrow(Registries.ENCHANTMENT)
-                val holder = enchantmentRegistry.getHolder(enchantmentId).orElse(null) ?: return@put DoubleValue.ZERO
+                val enchantmentRegistry = registryAccess.get(Registries.ENCHANTMENT).orElseThrow().value()
+                val holder = enchantmentRegistry.get(enchantmentId).orElse(null) ?: return@put DoubleValue.ZERO
                 val level = EnchantmentHelper.getItemEnchantmentLevel(holder, stack)
                 return@put DoubleValue(level >= minLevel)
             }
@@ -918,7 +919,7 @@ object MoLangFunctions {
             }
             map.put("damage") { params ->
                 val amount = params.getDouble(0)
-                val source = DamageSource(entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolder(DamageTypes.GENERIC).get())
+                val source = DamageSource(entity.level().registryAccess().get(Registries.DAMAGE_TYPE).orElseThrow().value().get(DamageTypes.GENERIC).get())
                 entity.hurt(source, amount.toFloat())
             }
             map.put("distance_to_owner") {
@@ -1052,7 +1053,7 @@ object MoLangFunctions {
             }
             map.put("name") { _ -> StringValue(entity.effectiveName().string) }
             map.put("type") { _ ->
-                entity.registryAccess().registry(Registries.ENTITY_TYPE).get().getKey(entity.type)?.toString()?.let {
+                entity.registryAccess().get(Registries.ENTITY_TYPE).orElseThrow().value().getKey(entity.type)?.toString()?.let {
                     StringValue(it)
                 } ?: DoubleValue.ZERO
             }
@@ -1192,7 +1193,7 @@ object MoLangFunctions {
             map.put("is_adult") { _ -> DoubleValue(!entity.isBaby) }
             map.put("remove_effect") { params ->
                 val effectId = params.getString(0).asIdentifierDefaultingNamespace()
-                val effectHolder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null)
+                val effectHolder = BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null)
                 if (effectHolder != null) {
                     entity.removeEffect(effectHolder)
                     return@put DoubleValue.ONE
@@ -1204,7 +1205,7 @@ object MoLangFunctions {
                 val amplifier = params.getIntOrNull(2) ?: 0
                 val ambient = params.getBooleanOrNull(3) ?: false
                 val visible = params.getBooleanOrNull(4) ?: true
-                val effectHolder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null)
+                val effectHolder = BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null)
                 if (effectHolder != null) {
                     entity.addEffect(MobEffectInstance(effectHolder, duration, amplifier, ambient, visible))
                     return@put DoubleValue.ONE
@@ -1212,7 +1213,7 @@ object MoLangFunctions {
             }
             map.put("has_effect") { params ->
                 val effectId = params.getString(0).asIdentifierDefaultingNamespace()
-                val effectHolder = BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null)
+                val effectHolder = BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null)
                 return@put DoubleValue(if (effectHolder != null) entity.hasEffect(effectHolder) else false)
             }
             map.put("heal") { params ->
@@ -1258,7 +1259,7 @@ object MoLangFunctions {
             }
             map.put("get_position_memory") { params ->
                 val id = params.getString(0).asIdentifierDefaultingNamespace()
-                val memoryType = BuiltInRegistries.MEMORY_MODULE_TYPE.get(id)
+                val memoryType = BuiltInRegistries.MEMORY_MODULE_TYPE.getValue(id)
                 if (entity.brain.checkMemory(memoryType, MemoryStatus.VALUE_PRESENT)) {
                     val memory = entity.brain.getMemory(memoryType).get()
                     return@put when (memory) {
@@ -1283,7 +1284,7 @@ object MoLangFunctions {
                 }
             }
             map.put("set_uuid_memory") { params ->
-                val memory = params.getString(0).asIdentifierDefaultingNamespace().let(BuiltInRegistries.MEMORY_MODULE_TYPE::get) as MemoryModuleType<UUID>
+                val memory = params.getString(0).asIdentifierDefaultingNamespace().let(BuiltInRegistries.MEMORY_MODULE_TYPE::getValue) as MemoryModuleType<UUID>
                 val uuid = params.getString(1).asUUID ?: return@put DoubleValue.ZERO
                 val expiry = params.getIntOrNull(2) ?: -1
                 if (expiry != -1) {
@@ -1294,7 +1295,7 @@ object MoLangFunctions {
                 return@put DoubleValue.ONE
             }
             map.put("erase_memory") { params ->
-                val memories = params.params.map { it.asString().asIdentifierDefaultingNamespace() }.map(BuiltInRegistries.MEMORY_MODULE_TYPE::get)
+                val memories = params.params.map { it.asString().asIdentifierDefaultingNamespace() }.map(BuiltInRegistries.MEMORY_MODULE_TYPE::getValue)
                 memories.forEach { entity.brain.eraseMemory(it) }
                 return@put DoubleValue.ONE
             }
@@ -2271,7 +2272,7 @@ object MoLangFunctions {
     val spawningContextFunctions = mutableListOf<(SpawnablePosition) -> HashMap<String, java.util.function.Function<MoParams, Any>>>(
         { spawningContext ->
             val map = hashMapOf<String, java.util.function.Function<MoParams, Any>>()
-            val worldValue = spawningContext.world.registryAccess().registryOrThrow(Registries.DIMENSION).wrapAsHolder(spawningContext.world).asWorldMoLangValue()
+            val worldValue = spawningContext.world.registryAccess().get(Registries.DIMENSION).orElseThrow().value().wrapAsHolder(spawningContext.world).asWorldMoLangValue()
             val biomeValue = spawningContext.biomeHolder.asBiomeMoLangValue()
             map.put("biome") { _ -> biomeValue }
             map.put("world") { _ -> worldValue }
@@ -2308,7 +2309,7 @@ object MoLangFunctions {
 
                 return@put world
                     .registryAccess()
-                    .registryOrThrow(Registries.DIMENSION)
+                    .get(Registries.DIMENSION).orElseThrow().value()
                     .wrapAsHolder(world)
                     .asWorldMoLangValue()
             }

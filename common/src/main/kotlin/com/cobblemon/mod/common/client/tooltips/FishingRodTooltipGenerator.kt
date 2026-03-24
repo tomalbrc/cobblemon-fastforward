@@ -15,6 +15,7 @@ import com.cobblemon.mod.common.api.pokeball.PokeBalls
 import com.cobblemon.mod.common.api.text.gray
 import com.cobblemon.mod.common.item.interactive.PokerodItem
 import com.cobblemon.mod.common.util.asTranslated
+import com.cobblemon.mod.common.util.itemRegistry
 import net.minecraft.client.Minecraft
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
@@ -30,18 +31,18 @@ object FishingRodTooltipGenerator : TooltipGenerator() {
         val baitComponent = stack.get(CobblemonItemComponents.BAIT)
 
         // Add the description of the Poke Ball used in the rod
-        ball.item.description.let {
+        ball.item.descriptionId.let {
             val bobberDescription = Component.translatable(
                 "cobblemon.pokerod.bobber",
-                it.copy().gray()
+                it
             )
             resultLines.add(bobberDescription)
         }
 
         val client = Minecraft.getInstance()
-        val itemRegistry = client.level?.registryAccess()?.registryOrThrow(Registries.ITEM)
+        val itemRegistry = client.level?.itemRegistry
         itemRegistry?.let { registry ->
-            baitComponent?.stack?.item?.description
+            baitComponent?.stack?.item?.descriptionId
                 ?.let { // maybe this can be simplified to not use the FishingBaits to get the stack and just use PokerodItem to get the stack since we have it already
                     val baitDescription = "cobblemon.pokerod.bait".asTranslated(it.copy().gray(), PokerodItem.getBaitStackOnRod(stack).count)
                     resultLines.add(baitDescription)

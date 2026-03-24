@@ -53,6 +53,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
 import net.minecraft.client.color.item.ItemColor
+import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.particle.ParticleProvider
@@ -99,14 +100,12 @@ class CobblemonFabricClient: ClientModInitializer, CobblemonClientImplementation
             override fun reload(
                 synchronizer: PreparableReloadListener.PreparationBarrier,
                 manager: ResourceManager,
-                prepareProfiler: ProfilerFiller,
-                applyProfiler: ProfilerFiller,
-                prepareExecutor: Executor,
-                applyExecutor: Executor
+                applyExecutor: Executor,
+                executor2: Executor
             ): CompletableFuture<Void> {
                 val atlasFutures = mutableListOf<CompletableFuture<Void>>()
                 CobblemonAtlases.atlases.forEach {
-                    atlasFutures.add(it.reload(synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor))
+                    atlasFutures.add(it.reload(synchronizer, manager, applyExecutor, executor2))
                 }
                 val result = CompletableFuture.allOf(*atlasFutures.toTypedArray()).thenRun {
                     reloadCodedAssets(manager)
@@ -171,7 +170,8 @@ class CobblemonFabricClient: ClientModInitializer, CobblemonClientImplementation
             )
         }
 
-        CobblemonModelPredicateRegistry.registerPredicates()
+        // TODO: 1.21.4
+        //CobblemonModelPredicateRegistry.registerPredicates()
     }
 
     override fun registerLayer(modelLayer: ModelLayerLocation, supplier: Supplier<LayerDefinition>) {
@@ -186,8 +186,9 @@ class CobblemonFabricClient: ClientModInitializer, CobblemonClientImplementation
         BlockRenderLayerMap.INSTANCE.putBlocks(layer, *blocks)
     }
 
-    override fun registerItemColors(provider: ItemColor, vararg items: Item) {
-        ColorProviderRegistry.ITEM.register(provider, *items)
+    override fun registerItemColors(provider: ItemTintSource, vararg items: Item) {
+        // TODO: 1.21.4 add to codec
+        //ColorProviderRegistry.ITEM.register(provider, *items)
     }
 
     override fun registerBlockColors(provider: BlockColor, vararg blocks: Block) {

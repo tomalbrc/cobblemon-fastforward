@@ -29,6 +29,7 @@ import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.BooleanProperty
 import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.level.pathfinder.PathComputationType
+import net.minecraft.world.level.redstone.Orientation
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
@@ -184,18 +186,18 @@ class RestorationTankBlock(settings: Properties) : MultiblockBlock(settings), Wo
     override fun neighborChanged(
         state: BlockState,
         world: Level,
-        pos: BlockPos,
-        sourceBlock: Block,
         sourcePos: BlockPos,
+        sourceBlock: Block,
+        orientation: Orientation?,
         notify: Boolean
     ) {
-        val bl = world.hasNeighborSignal(pos) || world.hasNeighborSignal(pos.above())
+        val bl = world.hasNeighborSignal(sourcePos) || world.hasNeighborSignal(sourcePos.above())
         val bl2 = state.getValue(TRIGGERED)
         if (bl && !bl2) {
-            world.scheduleTick(pos, this, 4)
-            world.setBlock(pos, state.setValue(TRIGGERED, true) as BlockState, UPDATE_INVISIBLE)
+            world.scheduleTick(sourcePos, this, 4)
+            world.setBlock(sourcePos, state.setValue(TRIGGERED, true) as BlockState, UPDATE_INVISIBLE)
         } else if (!bl && bl2) {
-            world.setBlock(pos, state.setValue(TRIGGERED, false) as BlockState, UPDATE_INVISIBLE)
+            world.setBlock(sourcePos, state.setValue(TRIGGERED, false) as BlockState, UPDATE_INVISIBLE)
         }
     }
 
@@ -225,21 +227,23 @@ class RestorationTankBlock(settings: Properties) : MultiblockBlock(settings), Wo
     }
 
     override fun updateShape(
-            state: BlockState,
-            direction: Direction,
-            neighborState: BlockState,
-            world: LevelAccessor,
-            pos: BlockPos,
-            neighborPos: BlockPos
+        neighborState: BlockState,
+        levelReader: LevelReader,
+        scheduledTickAccess: ScheduledTickAccess,
+        neighborPos: BlockPos,
+        direction: Direction,
+        blockPos2: BlockPos,
+        blockState2: BlockState,
+        randomSource: RandomSource
     ): BlockState {
-        val isTank = neighborState.`is`(this)
-        val part = state.getValue(PART)
-        if (!isTank && part == TankPart.TOP && neighborPos == pos.below()) {
+        val isTank = blockState2.`is`(this)
+        val part = blockState2.getValue(PART)
+        if (!isTank && part == TankPart.TOP && blockPos2 == neighborPos.below()) {
             return Blocks.AIR.defaultBlockState()
-        } else if (!isTank && part == TankPart.BOTTOM && neighborPos == pos.above()) {
+        } else if (!isTank && part == TankPart.BOTTOM && blockPos2 == neighborPos.above()) {
             return Blocks.AIR.defaultBlockState()
         }
-        return state
+        return blockState2
     }
 
     override fun getContainer(

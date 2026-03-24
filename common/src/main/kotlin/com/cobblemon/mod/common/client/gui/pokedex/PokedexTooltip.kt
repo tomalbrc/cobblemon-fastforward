@@ -37,7 +37,7 @@ fun renderTooltip(context: GuiGraphics, text: MutableComponent, posX: Int, posY:
             (posX - (tooltipWidth / 2)) + tooltipWidth,
             tooltipTop + 10
         )
-        it.gameRenderer.processBlurEffect(delta)
+        it.gameRenderer.processBlurEffect()
         context.disableScissor()
         it.mainRenderTarget.bindWrite(true)
     }

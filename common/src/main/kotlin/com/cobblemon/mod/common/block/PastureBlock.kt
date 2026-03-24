@@ -28,6 +28,7 @@ import net.minecraft.core.Direction
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.RandomSource
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
@@ -39,6 +40,7 @@ import net.minecraft.world.level.Explosion
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
+import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
@@ -190,7 +192,7 @@ class PastureBlock(settings: Properties): BaseEntityBlock(settings), SimpleWater
         builder.add(WATERLOGGED)
     }
 
-    fun checkBreakEntity(world: LevelAccessor, state: BlockState, pos: BlockPos) {
+    fun checkBreakEntity(world: LevelReader, state: BlockState, pos: BlockPos) {
         if (state.getValue(PART) == PasturePart.TOP) {
             return
         }
@@ -218,17 +220,17 @@ class PastureBlock(settings: Properties): BaseEntityBlock(settings), SimpleWater
 
     override fun onExplosionHit(
         state: BlockState,
-        level: Level,
+        serverLevel: ServerLevel,
         pos: BlockPos,
         explosion: Explosion,
-        dropConsumer: BiConsumer<ItemStack?, BlockPos?>
+        biConsumer: BiConsumer<ItemStack, BlockPos>
     ) {
         val interaction = explosion.blockInteraction
         if (interaction == Explosion.BlockInteraction.DESTROY || interaction == Explosion.BlockInteraction.DESTROY_WITH_DECAY) {
-            val blockEntity = level.getBlockEntity(pos) as? PokemonPastureBlockEntity ?: return
+            val blockEntity = serverLevel.getBlockEntity(pos) as? PokemonPastureBlockEntity ?: return
             blockEntity.onBroken()
         }
-        super.onExplosionHit(state, level, pos, explosion, dropConsumer)
+        super.onExplosionHit(state, serverLevel, pos, explosion, biConsumer)
     }
 
     override fun <T : BlockEntity?> getTicker(world: Level, state: BlockState, type: BlockEntityType<T>): BlockEntityTicker<T>? {
@@ -344,15 +346,17 @@ class PastureBlock(settings: Properties): BaseEntityBlock(settings), SimpleWater
     }
 
     override fun updateShape(
-        state: BlockState,
-        direction: Direction,
         neighborState: BlockState,
-        world: LevelAccessor,
+        world: LevelReader,
+        scheduledTickAccess: ScheduledTickAccess,
+        neighborPos: BlockPos,
+        direction: Direction,
         pos: BlockPos,
-        neighborPos: BlockPos
+        state: BlockState,
+        randomSource: RandomSource
     ): BlockState {
         if (state.getValue(WATERLOGGED)) {
-            world.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world))
+            scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world))
         }
 
         val isPasture = neighborState.`is`(this)

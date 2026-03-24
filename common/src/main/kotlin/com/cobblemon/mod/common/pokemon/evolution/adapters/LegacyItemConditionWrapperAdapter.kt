@@ -64,10 +64,10 @@ object LegacyItemConditionWrapperAdapter : JsonDeserializer<ItemPredicate>, Json
                 { id ->
                     if (isTag) {
                         val tag = TagKey.create(Registries.ITEM, id)
-                        builder.of(tag)
+                        builder.of(BuiltInRegistries.ITEM, tag)
                     } else {
-                        BuiltInRegistries.ITEM.getOptional(id)
-                            .map { builder.of(it) }
+                        BuiltInRegistries.ITEM.get(id)
+                            .map { builder.of(BuiltInRegistries.ITEM, it.value()) }
                             .orElseGet { builder }
                     }
                 },

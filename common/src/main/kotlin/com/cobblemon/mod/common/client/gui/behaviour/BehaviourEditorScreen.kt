@@ -80,7 +80,7 @@ class BehaviourEditorScreen(
         )
     }
 
-    override fun renderBlurredBackground(delta: Float) {}
+    override fun renderBlurredBackground() {}
 
     override fun renderMenuBackground(context: GuiGraphics) {}
 

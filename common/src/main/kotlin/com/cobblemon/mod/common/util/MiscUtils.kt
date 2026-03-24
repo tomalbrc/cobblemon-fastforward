@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.RegistryAccess
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.world.InteractionHand
@@ -39,6 +40,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
 import org.joml.Vector4f
 import kotlin.jvm.optionals.getOrNull
 
+fun entityResource(path: String): ResourceKey<EntityType<*>> = ResourceKey.create(Registries.ENTITY_TYPE, cobblemonResource(path))
 fun cobblemonResource(path: String): ResourceLocation = ResourceLocation.fromNamespaceAndPath(Cobblemon.MODID, path)
 fun cobblemonModel(path: String, variant: String) =
     ModelResourceLocation(cobblemonResource(path), variant)
@@ -227,16 +229,16 @@ fun Collection<ObtainableItem>.findMatchingEntry(registryAccess: RegistryAccess,
  * @param entityType A literal entity ID or an entity tag.
  */
 fun resolveEntityTypes(registryAccess: RegistryAccess, entityType: String): Set<EntityType<*>> {
-    val registry = registryAccess.registry(Registries.ENTITY_TYPE).getOrNull() ?: return emptySet()
+    val registry = registryAccess.get(Registries.ENTITY_TYPE).getOrNull()?.value() ?: return emptySet()
     val types = mutableSetOf<EntityType<*>>()
 
     if (entityType.startsWith("#")) {
         val id = ResourceLocation.tryParse(entityType.substring(1)) ?: return emptySet()
         val tag = TagKey.create(Registries.ENTITY_TYPE, id)
-        registry.getTag(tag).getOrNull()?.stream()?.forEach { types.add(it.value()) }
+        registry.get(tag).getOrNull()?.stream()?.forEach { types.add(it.value()) }
     } else {
         val id = ResourceLocation.tryParse(entityType) ?: return emptySet()
-        registry.get(id)?.let { types.add(it) }
+        registry.get(id)?.let { types.add(it.get().value()) }
     }
 
     return types

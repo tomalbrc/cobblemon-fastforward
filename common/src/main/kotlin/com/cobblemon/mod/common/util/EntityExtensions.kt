@@ -49,13 +49,13 @@ fun Entity.effectiveName() = this.displayName ?: this.name
 
 fun LivingEntity.hasMemory(memoryIdentifier: ResourceLocation): Boolean {
     val registry = BuiltInRegistries.MEMORY_MODULE_TYPE
-    val memoryType = registry.get(memoryIdentifier)
+    val memoryType = registry.getValue(memoryIdentifier)
     return brain.checkMemory(memoryType, MemoryStatus.VALUE_PRESENT)
 }
 
 fun LivingEntity.hasMemory(tagKey: TagKey<MemoryModuleType<*>>): Boolean {
     val registry = BuiltInRegistries.MEMORY_MODULE_TYPE
-    val memoryTypesInTag = registry.getTag(tagKey).orElse(null) ?: return false
+    val memoryTypesInTag = registry.get(tagKey).orElse(null) ?: return false
     return memoryTypesInTag.any { brain.checkMemory(it.value(), MemoryStatus.VALUE_PRESENT) }
 }
 
@@ -77,13 +77,13 @@ fun LivingEntity.jitterDropItem(itemEntity: ItemEntity) {
 
 fun LivingEntity.isDoingActivity(activityIdentifier: ResourceLocation): Boolean {
     val registry = BuiltInRegistries.ACTIVITY
-    val activity = registry.get(activityIdentifier) ?: return false
+    val activity = registry.getValue(activityIdentifier) ?: return false
     return brain.isActive(activity)
 }
 
 fun LivingEntity.isDoingActivity(tagKey: TagKey<Activity>): Boolean {
     val registry = BuiltInRegistries.ACTIVITY
-    val activitiesInTag = registry.getTag(tagKey).orElse(null) ?: return false
+    val activitiesInTag = registry.get(tagKey).orElse(null) ?: return false
     return activitiesInTag.any { brain.isActive(it.value()) }
 }
 

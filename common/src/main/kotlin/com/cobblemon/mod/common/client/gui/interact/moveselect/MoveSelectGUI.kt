@@ -135,7 +135,7 @@ class MoveSelectGUI(
 
     override fun isPauseScreen() = false
 
-    override fun renderBlurredBackground(delta: Float) {}
+    override fun renderBlurredBackground() {}
 
     override fun renderMenuBackground(context: GuiGraphics) {}
 

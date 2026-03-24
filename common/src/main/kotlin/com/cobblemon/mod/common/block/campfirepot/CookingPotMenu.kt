@@ -16,11 +16,13 @@ import com.cobblemon.mod.common.block.entity.CampfireBlockEntity
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipe
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipeBase
 import net.minecraft.recipebook.ServerPlaceRecipe
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.player.StackedContents
+import net.minecraft.world.entity.player.StackedItemContents
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerData
 import net.minecraft.world.inventory.ContainerListener
@@ -38,7 +40,7 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraft.world.level.Level
 import java.util.*
 
-class CookingPotMenu : RecipeBookMenu<CraftingInput, CookingPotRecipeBase>, ContainerListener {
+class CookingPotMenu : RecipeBookMenu, ContainerListener {
     private val player: Player
     private val level: Level
     private val playerInventory: Inventory
@@ -110,7 +112,13 @@ class CookingPotMenu : RecipeBookMenu<CraftingInput, CookingPotRecipeBase>, Cont
         super.broadcastChanges()
     }
 
-    override fun handlePlacement(placeAll: Boolean, recipe: RecipeHolder<*>, player: ServerPlayer) {
+    override fun handlePlacement(
+        placeAll: Boolean,
+        bl2: Boolean,
+        recipe: RecipeHolder<*>,
+        serverLevel: ServerLevel,
+        inventory: Inventory
+    ): PostPlaceAction! {
         val recipeValue = recipe.value()
         if (recipeValue is CookingPotRecipeBase) {
             @Suppress("UNCHECKED_CAST")
@@ -140,30 +148,12 @@ class CookingPotMenu : RecipeBookMenu<CraftingInput, CookingPotRecipeBase>, Cont
         super.removed(player)
     }
 
-    override fun fillCraftSlotsStackedContents(itemHelper: StackedContents) {
-        this.container.fillStackedContents(itemHelper)
-    }
-
-    override fun clearCraftingContent() {
-        container.clearContent()
-    }
-
-    override fun recipeMatches(recipe: RecipeHolder<CookingPotRecipeBase>): Boolean {
-        val craftInput = CraftingInput.of(3,3, container.items.subList(1,10))
-        val recipeValue = recipe.value()
-        return if (recipeValue is CookingPotRecipeBase) {
-            recipeValue.matches(craftInput, level)
-        } else {
-            false
-        }
-    }
-
     private fun recalculateRecipe() {
         val craftInput = CraftingInput.of(3,3, container.items.subList(1,10))
         fun <T : CookingPotRecipeBase> fetchRecipe(
             recipeType: RecipeType<T>
         ): Optional<RecipeHolder<CookingPotRecipeBase>> {
-            val optional = level.recipeManager.getRecipeFor(recipeType, craftInput, level)
+            val optional = level.recipeAccess().getRecipeFor(recipeType, craftInput, level)
             @Suppress("UNCHECKED_CAST")
             return optional.map { it as RecipeHolder<CookingPotRecipeBase> }
         }
@@ -185,22 +175,6 @@ class CookingPotMenu : RecipeBookMenu<CraftingInput, CookingPotRecipeBase>, Cont
         } else previewItem = ItemStack.EMPTY
     }
 
-    override fun getResultSlotIndex(): Int {
-        return CampfireBlockEntity.RESULT_SLOT
-    }
-
-    override fun getGridWidth(): Int {
-        return CampfireBlockEntity.CRAFTING_GRID_WIDTH
-    }
-
-    override fun getGridHeight(): Int {
-        return CampfireBlockEntity.CRAFTING_GRID_WIDTH
-    }
-
-    override fun getSize(): Int {
-        return CampfireBlockEntity.ITEMS_SIZE
-    }
-
     fun getBurnProgress(): Float {
         val i = this.containerData.get(0)
         val j = this.containerData.get(1)
@@ -211,12 +185,12 @@ class CookingPotMenu : RecipeBookMenu<CraftingInput, CookingPotRecipeBase>, Cont
         }
     }
 
-    override fun getRecipeBookType(): RecipeBookType {
-        return COOKING_POT
+    override fun fillCraftSlotsStackedContents(stackedItemContents: StackedItemContents) {
+        TODO("Not yet implemented")
     }
 
-    override fun shouldMoveToInventory(slotIndex: Int): Boolean {
-        return !CampfireBlockEntity.SEASONING_SLOTS.contains(slotIndex)
+    override fun getRecipeBookType(): RecipeBookType {
+        return COOKING_POT
     }
 
     override fun quickMoveStack(
