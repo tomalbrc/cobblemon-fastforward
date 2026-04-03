@@ -26,7 +26,6 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
@@ -84,17 +83,17 @@ abstract class RootBlock(settings: Properties) : Block(settings), BonemealableBl
     override fun canSurvive(state: BlockState, world: LevelReader, pos: BlockPos): Boolean = this.canGoOn(state, world, pos) { true }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         levelReader: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
+        pos: BlockPos,
         direction: Direction,
-        blockPos2: BlockPos,
-        blockState2: BlockState,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         return if (direction == Direction.UP && !this.canSurvive(neighborState, levelReader, neighborPos)) Blocks.AIR.defaultBlockState()
-        else super.updateShape(neighborState, levelReader, scheduledTickAccess, neighborPos, direction, blockPos2, blockState2, randomSource)
+        else super.updateShape(neighborState, levelReader, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
     }
 
     override fun isValidBonemealTarget(world: LevelReader, pos: BlockPos, state: BlockState) = this.canSpread(world, pos, state)

@@ -32,6 +32,7 @@ import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.client.renderer.entity.RenderLayerParent
 import net.minecraft.client.renderer.entity.layers.RenderLayer
+import net.minecraft.client.renderer.entity.state.PlayerRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
@@ -40,7 +41,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 
-class PokemonOnShoulderRenderer<T : Player>(renderLayerParent: RenderLayerParent<T, PlayerModel<T>>) : RenderLayer<T, PlayerModel<T>>(renderLayerParent) {
+class PokemonOnShoulderRenderer<T : PlayerRenderState>(renderLayerParent: RenderLayerParent<T, PlayerModel>) : RenderLayer<T, PlayerModel>(renderLayerParent) {
 
     val context = RenderContext().also {
         it.put(RenderContext.RENDER_STATE, RenderContext.RenderState.WORLD)
@@ -57,19 +58,15 @@ class PokemonOnShoulderRenderer<T : Player>(renderLayerParent: RenderLayerParent
         matrixStack: PoseStack,
         buffer: MultiBufferSource,
         packedLight: Int,
-        livingEntity: T,
-        limbSwing: Float,
-        limbSwingAmount: Float,
-        partialTicks: Float,
-        ageInTicks: Float,
-        netHeadYaw: Float,
-        headPitch: Float
+        entityRenderState: T,
+        headPitch: Float,
+        g: Float
     ) {
         // It's unclear why Minecraft's providing a partial ticks based on 60FPS regardless of the real FPS.
         // Whatever - the delta manager works correctly.
         val realPartialTicks = Minecraft.getInstance().deltaTracker.realtimeDeltaTicks
-        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, realPartialTicks, ageInTicks, netHeadYaw, headPitch, true)
-        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, realPartialTicks, ageInTicks, netHeadYaw, headPitch, false)
+        //this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, realPartialTicks, ageInTicks, netHeadYaw, headPitch, true)
+        //this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, realPartialTicks, ageInTicks, netHeadYaw, headPitch, false)
     }
 
     fun configureState(state: FloatingState, model: PosableModel, leftShoulder: Boolean, shoulderData: ShoulderData): FloatingState {
@@ -98,92 +95,92 @@ class PokemonOnShoulderRenderer<T : Player>(renderLayerParent: RenderLayerParent
         headPitch: Float,
         pLeftShoulder: Boolean
     ) {
-        val compoundTag = if (pLeftShoulder) livingEntity.shoulderEntityLeft else livingEntity.shoulderEntityRight
-        if (compoundTag.isPokemonEntity()) {
-            livingEntity.level().profiler.push("shoulder_render_".plus(if(pLeftShoulder) "left" else "right"))
-            val cache = playerCache.getOrPut(livingEntity.uuid) { ShoulderCache() }
-            val shoulderData = shoulderDataFrom(compoundTag)
-            if (pLeftShoulder) cache.lastKnownLeft = shoulderData else cache.lastKnownRight = shoulderData
-
-            if (shoulderData == null){
-                // Nothing to do
-                return
-            }
-
-            matrixStack.pushPose()
-            var state = FloatingState()
-            state.currentAspects = shoulderData.aspects
-            val model = VaryingModelRepository.getPoser(shoulderData.species.resourceIdentifier, state)
-            model.context = context
-            context.put(RenderContext.SPECIES, shoulderData.species.resourceIdentifier)
-            context.put(RenderContext.ASPECTS, shoulderData.aspects)
-            val scale = shoulderData.form.baseScale * shoulderData.scaleModifier
-            val width = shoulderData.form.hitbox.width
-            val heightOffset = -1.5 * scale
-            val widthOffset = width / 2 - 0.7
-            // If they're sneaking, the pokemon needs to rotate a little bit and push forward
-            // Shoulders move a bit when sneaking which is why the translation is necessary.
-            // Shoulder exact rotation according to testing (miasmus) is 0.4 radians, the -0.15 is eyeballed though.
-            if (livingEntity.isCrouching) {
-                matrixStack.mulPose(Axis.XP.rotation(0.4F))
-                matrixStack.translate(0F, 0F, -0.15F)
-            }
-            matrixStack.translate(
-                if (pLeftShoulder) -widthOffset else widthOffset,
-                (if (livingEntity.isCrouching) heightOffset + 0.2 else heightOffset),
-                0.0
-            )
-
-            matrixStack.scale(scale, scale, scale)
-            matrixStack.translate(0f, 1.5f, 0f)
-
-            state = if (pLeftShoulder && shoulderData != lastRenderedLeft) {
-                leftState = configureState(state, model, true, shoulderData)
-                lastRenderedLeft = shoulderData
-                leftState
-            } else if (!pLeftShoulder && shoulderData != lastRenderedRight) {
-                rightState = configureState(state, model, false, shoulderData)
-                lastRenderedRight = shoulderData
-                rightState
-            } else {
-                if (pLeftShoulder) leftState else rightState
-            }
-            state.updatePartialTicks(partialTicks)
-            context.put(RenderContext.POSABLE_STATE, state)
-            state.currentModel = model
-            val vertexConsumer = buffer.getBuffer(RenderType.entityCutout(VaryingModelRepository.getTexture(shoulderData.species.resourceIdentifier, state)))
-            val i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0f)
-
-            model.applyAnimations(
-                entity = null,
-                state = state,
-                headYaw = netHeadYaw,
-                headPitch = headPitch,
-                limbSwing = limbSwing,
-                limbSwingAmount = limbSwingAmount,
-                ageInTicks = livingEntity.tickCount.toFloat()
-            )
-            model.render(context, matrixStack, vertexConsumer, packedLight, i, -0x1)
-            model.withLayerContext(buffer, state, VaryingModelRepository.getLayers(shoulderData.species.resourceIdentifier, state)) {
-                model.render(context, matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1)
-            }
-
-            heldItemRenderer.renderOnModel(
-                shoulderData.shownItem,
-                state,
-                matrixStack,
-                buffer,
-                packedLight
-            )
-
-            model.setDefault()
-            matrixStack.popPose()
-            livingEntity.level().profiler.pop()
-        }
-        else {
-            val entry = playerCache.getOrPut(livingEntity.uuid) { ShoulderCache() }
-            if (pLeftShoulder) entry.lastKnownLeft = null else entry.lastKnownRight = null
-        }
+        //val compoundTag = if (pLeftShoulder) livingEntity.shoulderEntityLeft else livingEntity.shoulderEntityRight
+        //if (compoundTag.isPokemonEntity()) {
+        //    //livingEntity.level().profiler.push("shoulder_render_".plus(if(pLeftShoulder) "left" else "right"))
+        //    val cache = playerCache.getOrPut(livingEntity.uuid) { ShoulderCache() }
+        //    val shoulderData = shoulderDataFrom(compoundTag)
+        //    if (pLeftShoulder) cache.lastKnownLeft = shoulderData else cache.lastKnownRight = shoulderData
+//
+        //    if (shoulderData == null){
+        //        // Nothing to do
+        //        return
+        //    }
+//
+        //    matrixStack.pushPose()
+        //    var state = FloatingState()
+        //    state.currentAspects = shoulderData.aspects
+        //    val model = VaryingModelRepository.getPoser(shoulderData.species.resourceIdentifier, state)
+        //    model.context = context
+        //    context.put(RenderContext.SPECIES, shoulderData.species.resourceIdentifier)
+        //    context.put(RenderContext.ASPECTS, shoulderData.aspects)
+        //    val scale = shoulderData.form.baseScale * shoulderData.scaleModifier
+        //    val width = shoulderData.form.hitbox.width
+        //    val heightOffset = -1.5 * scale
+        //    val widthOffset = width / 2 - 0.7
+        //    // If they're sneaking, the pokemon needs to rotate a little bit and push forward
+        //    // Shoulders move a bit when sneaking which is why the translation is necessary.
+        //    // Shoulder exact rotation according to testing (miasmus) is 0.4 radians, the -0.15 is eyeballed though.
+        //    if (livingEntity.isCrouching) {
+        //        matrixStack.mulPose(Axis.XP.rotation(0.4F))
+        //        matrixStack.translate(0F, 0F, -0.15F)
+        //    }
+        //    matrixStack.translate(
+        //        if (pLeftShoulder) -widthOffset else widthOffset,
+        //        (if (livingEntity.isCrouching) heightOffset + 0.2 else heightOffset),
+        //        0.0
+        //    )
+//
+        //    matrixStack.scale(scale, scale, scale)
+        //    matrixStack.translate(0f, 1.5f, 0f)
+//
+        //    state = if (pLeftShoulder && shoulderData != lastRenderedLeft) {
+        //        leftState = configureState(state, model, true, shoulderData)
+        //        lastRenderedLeft = shoulderData
+        //        leftState
+        //    } else if (!pLeftShoulder && shoulderData != lastRenderedRight) {
+        //        rightState = configureState(state, model, false, shoulderData)
+        //        lastRenderedRight = shoulderData
+        //        rightState
+        //    } else {
+        //        if (pLeftShoulder) leftState else rightState
+        //    }
+        //    state.updatePartialTicks(partialTicks)
+        //    context.put(RenderContext.POSABLE_STATE, state)
+        //    state.currentModel = model
+        //    val vertexConsumer = buffer.getBuffer(RenderType.entityCutout(VaryingModelRepository.getTexture(shoulderData.species.resourceIdentifier, state)))
+        //    val i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0f)
+//
+        //    //model.applyAnimations(
+        //    //    entity = null,
+        //    //    state = state,
+        //    //    headYaw = netHeadYaw,
+        //    //    headPitch = headPitch,
+        //    //    limbSwing = limbSwing,
+        //    //    limbSwingAmount = limbSwingAmount,
+        //    //    ageInTicks = livingEntity.tickCount.toFloat()
+        //    //)
+        //    model.render(context, matrixStack, vertexConsumer, packedLight, i, -0x1)
+        //    model.withLayerContext(buffer, state, VaryingModelRepository.getLayers(shoulderData.species.resourceIdentifier, state)) {
+        //        model.render(context, matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, -0x1)
+        //    }
+//
+        //    heldItemRenderer.renderOnModel(
+        //        shoulderData.shownItem,
+        //        state,
+        //        matrixStack,
+        //        buffer,
+        //        packedLight
+        //    )
+//
+        //    model.setDefault()
+        //    matrixStack.popPose()
+        //    //livingEntity.level().profiler.pop()
+        //}
+        //else {
+        //    //val entry = playerCache.getOrPut(livingEntity.uuid) { ShoulderCache() }
+        //    //if (pLeftShoulder) entry.lastKnownLeft = null else entry.lastKnownRight = null
+        //}
     }
 
     private data class ShoulderCache(

@@ -64,7 +64,7 @@ class CampfirePotRecipeCategory(registration: IRecipeCategoryRegistration) : IRe
 
     override fun getRecipeType(): RecipeType<CookingPotRecipeBase?>? = RECIPE_TYPE
     override fun getTitle(): Component? = lang("container.campfire_pot")
-    override fun getBackground(): IDrawable = campfirePotBackground
+    //override fun getBackground(): IDrawable = campfirePotBackground
     override fun getIcon(): IDrawable = campfirePotIcon
 
     override fun setRecipe(
@@ -72,15 +72,17 @@ class CampfirePotRecipeCategory(registration: IRecipeCategoryRegistration) : IRe
         recipe: CookingPotRecipeBase,
         focuses: IFocusGroup
     ) {
-        recipe.ingredients.forEachIndexed { index, ingredient ->
-            val column = index / CRAFTING_GRID_WIDTH
-            val row = index % CRAFTING_GRID_WIDTH
+        // TODO: 1.21.4
 
-            val x = 16 + row * 18
-            val y = 1 + column * 18
-
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y).addIngredients(ingredient)
-        }
+        //recipe.ingredients.forEachIndexed { index, ingredient ->
+        //    val column = index / CRAFTING_GRID_WIDTH
+        //    val row = index % CRAFTING_GRID_WIDTH
+//
+        //    val x = 16 + row * 18
+        //    val y = 1 + column * 18
+//
+        //    builder.addSlot(RecipeIngredientRole.INPUT, x, y).addIngredients(ingredient)
+        //}
 
         if (recipe.seasoningProcessors.isNotEmpty()) {
             val processedSeasonings = EXAMPLE_SEASONINGS.filter { item ->
@@ -103,9 +105,10 @@ class CampfirePotRecipeCategory(registration: IRecipeCategoryRegistration) : IRe
                     .addIngredients(VanillaTypes.ITEM_STACK, processedSeasonings.shuffled())
             }
         }
+        // TODO: 1.21.4
 
         val registryAccess = Minecraft.getInstance().level?.registryAccess() ?: throw IllegalStateException("Registry access not found")
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 111, 38).addIngredients(Ingredient.of(recipe.getResultItem(registryAccess)))
+        //builder.addSlot(RecipeIngredientRole.OUTPUT, 111, 38).addIngredients(Ingredient.of(recipe.getResultItem(registryAccess)))
     }
 
     override fun draw(

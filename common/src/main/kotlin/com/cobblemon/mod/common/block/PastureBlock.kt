@@ -346,13 +346,13 @@ class PastureBlock(settings: Properties): BaseEntityBlock(settings), SimpleWater
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         world: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         if (state.getValue(WATERLOGGED)) {

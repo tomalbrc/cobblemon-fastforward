@@ -612,7 +612,7 @@ object MoLangFunctions {
                     is ObjectValue<*> -> value.obj as? ItemStack
                     is StringValue -> {
                         val id = ResourceLocation.parse(value.value)
-                        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(id) ?: return@put DoubleValue.ZERO
+                        val item = player.registryAccess().lookupOrThrow(Registries.ITEM).getValue(id) ?: return@put DoubleValue.ZERO
                         ItemStack(item)
                     }
                     else -> null
@@ -633,7 +633,7 @@ object MoLangFunctions {
                     is ObjectValue<*> -> value.obj as? ItemStack
                     is StringValue -> {
                         val id = ResourceLocation.parse(value.value)
-                        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(id) ?: return@put DoubleValue.ZERO
+                        val item = player.registryAccess().lookupOrThrow(Registries.ITEM).getValue(id) ?: return@put DoubleValue.ZERO
                         ItemStack(item)
                     }
                     else -> null
@@ -881,7 +881,7 @@ object MoLangFunctions {
     )
     val itemStackFunctions = mutableListOf<(ItemStack, RegistryAccess) -> HashMap<String, java.util.function.Function<MoParams, Any>>>(
         { stack, registryAccess ->
-            val itemRegistry = registryAccess.get(Registries.ITEM).orElseThrow().value()
+            val itemRegistry = registryAccess.lookupOrThrow(Registries.ITEM)
             val holder = itemRegistry.wrapAsHolder(stack.item)
 
             val map = hashMapOf<String, java.util.function.Function<MoParams, Any>>()
@@ -899,7 +899,7 @@ object MoLangFunctions {
             map.put("has_enchantment") { params ->
                 val enchantmentId = params.getString(0).asIdentifierDefaultingNamespace()
                 val minLevel = params.getIntOrNull(1) ?: 1
-                val enchantmentRegistry = registryAccess.get(Registries.ENCHANTMENT).orElseThrow().value()
+                val enchantmentRegistry = registryAccess.lookupOrThrow(Registries.ENCHANTMENT)
                 val holder = enchantmentRegistry.get(enchantmentId).orElse(null) ?: return@put DoubleValue.ZERO
                 val level = EnchantmentHelper.getItemEnchantmentLevel(holder, stack)
                 return@put DoubleValue(level >= minLevel)
@@ -919,7 +919,7 @@ object MoLangFunctions {
             }
             map.put("damage") { params ->
                 val amount = params.getDouble(0)
-                val source = DamageSource(entity.level().registryAccess().get(Registries.DAMAGE_TYPE).orElseThrow().value().get(DamageTypes.GENERIC).get())
+                val source = DamageSource(entity.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC))
                 entity.hurt(source, amount.toFloat())
             }
             map.put("distance_to_owner") {
@@ -1053,7 +1053,7 @@ object MoLangFunctions {
             }
             map.put("name") { _ -> StringValue(entity.effectiveName().string) }
             map.put("type") { _ ->
-                entity.registryAccess().get(Registries.ENTITY_TYPE).orElseThrow().value().getKey(entity.type)?.toString()?.let {
+                entity.registryAccess().lookupOrThrow(Registries.ENTITY_TYPE).getKey(entity.type)?.toString()?.let {
                     StringValue(it)
                 } ?: DoubleValue.ZERO
             }
@@ -2272,7 +2272,7 @@ object MoLangFunctions {
     val spawningContextFunctions = mutableListOf<(SpawnablePosition) -> HashMap<String, java.util.function.Function<MoParams, Any>>>(
         { spawningContext ->
             val map = hashMapOf<String, java.util.function.Function<MoParams, Any>>()
-            val worldValue = spawningContext.world.registryAccess().get(Registries.DIMENSION).orElseThrow().value().wrapAsHolder(spawningContext.world).asWorldMoLangValue()
+            val worldValue = spawningContext.world.registryAccess().lookupOrThrow(Registries.DIMENSION).wrapAsHolder(spawningContext.world).asWorldMoLangValue()
             val biomeValue = spawningContext.biomeHolder.asBiomeMoLangValue()
             map.put("biome") { _ -> biomeValue }
             map.put("world") { _ -> worldValue }
@@ -2309,7 +2309,7 @@ object MoLangFunctions {
 
                 return@put world
                     .registryAccess()
-                    .get(Registries.DIMENSION).orElseThrow().value()
+                    .lookupOrThrow(Registries.DIMENSION)
                     .wrapAsHolder(world)
                     .asWorldMoLangValue()
             }

@@ -93,7 +93,7 @@ object CobblemonEntities : PlatformRegistry<Registry<EntityType<*>>, ResourceKey
     @JvmField
     val NPC: EntityType<NPCEntity> = create(
         NPC_KEY.location(),
-        EntityType.Builder.of({ _, world -> NPCEntity(world) }, MobCategory.CREATURE).build(entityResource("$NPC_KEY"))
+        EntityType.Builder.of({ _, world -> NPCEntity(world) }, MobCategory.CREATURE).build(NPC_KEY)
     )
 
     fun registerAttributes(consumer: (EntityType<out LivingEntity>, AttributeSupplier.Builder) -> Unit) {

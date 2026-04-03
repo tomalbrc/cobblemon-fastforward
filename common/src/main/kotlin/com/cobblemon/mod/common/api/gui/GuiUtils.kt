@@ -27,9 +27,12 @@ import com.mojang.blaze3d.vertex.VertexFormat
 import com.mojang.math.Axis
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.CoreShaders
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.ShaderDefines
+import net.minecraft.client.renderer.ShaderProgram
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -58,8 +61,7 @@ fun blitk(
     blend: Boolean = true,
     scale: Float = 1F
 ) {
-    // TODO: 1.21.4
-    //RenderSystem.setShader { GameRenderer.getPositionTexShader() }
+    RenderSystem.setShader(CoreShaders.POSITION_TEX)
     texture?.run { RenderSystem.setShaderTexture(0, this) }
     if (blend) {
         RenderSystem.enableBlend()
@@ -295,8 +297,6 @@ fun drawProfile(
     partialTicks: Float,
     scale: Float = 20F
 ) {
-    // TODO: 1.21.4
-    //RenderSystem.applyModelViewMatrix()
     matrixStack.scale(scale, scale, -scale)
 
     val sprite = VaryingModelRepository.getSprite(resourceIdentifier, state, SpriteType.PROFILE)
@@ -359,8 +359,7 @@ fun renderSprite(matrixStack: PoseStack, sprite: ResourceLocation) {
     matrix.pose().translate(-1f, 0f, 0f)
 
     RenderSystem.setShaderTexture(0, sprite)
-    // TODO: 1.21.4
-    //RenderSystem.setShader(GameRenderer::getPositionTexShader)
+    RenderSystem.setShader(CoreShaders.POSITION_TEX)
 
     val buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX)
 

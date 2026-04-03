@@ -14,15 +14,17 @@ import com.cobblemon.mod.common.client.render.models.blockbench.PosableEntityMod
 import com.cobblemon.mod.common.client.render.models.blockbench.PosableState
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository
-import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
+import com.cobblemon.mod.common.client.render.pokemon.PokemonRenderer
+import com.cobblemon.mod.common.client.render.state.PosableEntityRenderState
+import net.minecraft.client.model.geom.ModelPart
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.util.Mth
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.Vec3
 
-class PosablePokemonEntityModel : PosableEntityModel<PokemonEntity>() {
-    override fun setupEntityTypeContext(entity: Entity?) {
-        super.setupEntityTypeContext(entity)
-        (entity as? PokemonEntity)?.let {
+class PosablePokemonEntityModel(modelPart: ModelPart) : PosableEntityModel<LivingEntityRenderState>(modelPart) {
+    override fun setupEntityTypeContext(renderState: PosableEntityRenderState?) {
+        super.setupEntityTypeContext(renderState)
+        (renderState as? PokemonRenderer.PokemonRenderState)?.let {
             context.put(RenderContext.SCALE, it.pokemon.form.baseScale)
             context.put(RenderContext.SPECIES, it.pokemon.species.resourceIdentifier)
             context.put(RenderContext.ASPECTS, it.pokemon.aspects)
@@ -33,23 +35,26 @@ class PosablePokemonEntityModel : PosableEntityModel<PokemonEntity>() {
 
     // TODO: This is a bit of a hack, but it works for now. We should find a better way to do this.
     override fun getTicksForAnimation(
-        entity: PokemonEntity,
+        renderState: LivingEntityRenderState,
         limbSwing: Float,
         limbSwingAmount: Float,
         ageInTicks: Float,
         headYaw: Float,
         headPitch: Float
     ): Float {
-        val delegate = entity.delegate as? PosableState
-        val forcedTick = MountedPokemonAnimationRenderController.getPartialTick(entity)
-        if (entity.passengers.isEmpty() || delegate == null || forcedTick == null) {
+        if (renderState !is PosableEntityRenderState)
+            return 0.1f;
+
+        val delegate = renderState.delegate() as? PosableState
+        val forcedTick = MountedPokemonAnimationRenderController.getPartialTick(renderState.entity())
+        if (delegate == null || forcedTick == null) {
             return ageInTicks
         }
         delegate.updatePartialTicks(forcedTick)
         val entityPos = Vec3(
-            Mth.lerp(forcedTick.toDouble(), entity.xOld, entity.x),
-            Mth.lerp(forcedTick.toDouble(), entity.yOld, entity.y),
-            Mth.lerp(forcedTick.toDouble(), entity.zOld, entity.z)
+            Mth.lerp(forcedTick.toDouble(), renderState.x, renderState.x),
+            Mth.lerp(forcedTick.toDouble(), renderState.y, renderState.y),
+            Mth.lerp(forcedTick.toDouble(), renderState.z, renderState.z)
         )
         delegate.updateLocatorPosition(entityPos)
         return forcedTick

@@ -10,6 +10,7 @@ package com.cobblemon.mod.common.client.render.pokemon
 
 import com.cobblemon.mod.common.Cobblemon
 import com.cobblemon.mod.common.OrientationControllable
+import com.cobblemon.mod.common.api.entity.PokemonSideDelegate
 import com.cobblemon.mod.common.api.pokedex.PokedexEntryProgress
 import com.cobblemon.mod.common.client.CobblemonClient
 import com.cobblemon.mod.common.client.battle.ClientBallDisplay
@@ -28,32 +29,33 @@ import com.cobblemon.mod.common.client.render.models.blockbench.repository.Rende
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository
 import com.cobblemon.mod.common.client.render.pokeball.PokeBallPosableState
 import com.cobblemon.mod.common.client.render.renderBeaconBeam
+import com.cobblemon.mod.common.client.render.state.PosableEntityRenderState
 import com.cobblemon.mod.common.client.settings.ServerSettings
 import com.cobblemon.mod.common.entity.PlatformType
 import com.cobblemon.mod.common.entity.PosableEntity
 import com.cobblemon.mod.common.entity.npc.NPCEntity
 import com.cobblemon.mod.common.entity.pokeball.EmptyPokeBallEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
-import com.cobblemon.mod.common.entity.pokemon.PokemonEntity.Companion.SPAWN_DIRECTION
 import com.cobblemon.mod.common.pokeball.PokeBall
-import com.cobblemon.mod.common.util.effectiveName
+import com.cobblemon.mod.common.pokemon.Pokemon
 import com.cobblemon.mod.common.util.isLookingAt
 import com.cobblemon.mod.common.util.lang
 import com.cobblemon.mod.common.util.math.DoubleRange
 import com.cobblemon.mod.common.util.math.geometry.toRadians
 import com.cobblemon.mod.common.util.math.remap
-import com.google.common.primitives.Floats
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font.DisplayMode
+import net.minecraft.client.model.geom.ModelPart
 import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.entity.ItemRenderer
 import net.minecraft.client.renderer.entity.MobRenderer
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -65,9 +67,20 @@ import net.minecraft.world.phys.Vec3
 import org.joml.*
 import kotlin.math.*
 
+// TODO: 1.21.4
 class PokemonRenderer(
-    context: EntityRendererProvider.Context
-) : MobRenderer<PokemonEntity, PosablePokemonEntityModel>(context, PosablePokemonEntityModel(), 0.5f) {
+    val context: EntityRendererProvider.Context
+) : MobRenderer<PokemonEntity, PokemonRenderer.PokemonRenderState, PosablePokemonEntityModel>(context, PosablePokemonEntityModel(ModelPart(listOf(), mapOf())), 0.5f) {
+    class PokemonRenderState() : LivingEntityRenderState(), PosableEntityRenderState {
+        lateinit var entity: PokemonEntity
+        lateinit var pokemon: Pokemon
+        lateinit var delegate: PokemonSideDelegate
+        lateinit var platform: PlatformType
+
+        override fun entity(): PokemonEntity = entity
+        override fun delegate(): PokemonSideDelegate = delegate
+    }
+
     companion object {
         val recallBeamColour = Vector4f(1F, 0.1F, 0.1F, 1F)
         fun ease(x: Double): Double {
@@ -91,39 +104,37 @@ class PokemonRenderer(
 
     private val heldItemRenderer = HeldItemRenderer()
 
-    override fun getTextureLocation(entity: PokemonEntity): ResourceLocation {
+    override fun getTextureLocation(entity: PokemonRenderState): ResourceLocation {
         return VaryingModelRepository.getTexture(entity.pokemon.species.resourceIdentifier, entity.delegate as PokemonClientDelegate)
     }
 
     override fun render(
-        entity: PokemonEntity,
-        entityYaw: Float,
-        partialTicks: Float,
+        entity: PokemonRenderState,
         poseMatrix: PoseStack,
         buffer: MultiBufferSource,
         packedLight: Int
     ) {
         val clientDelegate = entity.delegate as PokemonClientDelegate
-        shadowRadius = (min((entity.boundingBox.maxX - entity.boundingBox.minX), (entity.boundingBox.maxZ) - (entity.boundingBox.minZ)).toFloat() / 1.5F * (entity.delegate as PokemonClientDelegate).entityScaleModifier)/entity.scale
+        //shadowRadius = (min((entity.boundingBox.maxX - entity.boundingBox.minX), (entity.boundingBox.maxZ) - (entity.boundingBox.minZ)).toFloat() / 1.5F * (entity.delegate as PokemonClientDelegate).entityScaleModifier)/entity.scale
         model.posableModel = VaryingModelRepository.getPoser(entity.pokemon.species.resourceIdentifier, clientDelegate)
         model.posableModel.context = model.context
         model.setupEntityTypeContext(entity)
         val modelNow = model.posableModel
 
-        val freezeFrame = entity.entityData.get(PokemonEntity.FREEZE_FRAME)
+        val freezeFrame = entity.entity.entityData.get(PokemonEntity.FREEZE_FRAME)
         if (freezeFrame != -1F) {
             clientDelegate.updateAge(0)
             clientDelegate.updatePartialTicks(freezeFrame * 20F)
         } else {
-            clientDelegate.updatePartialTicks(partialTicks)
+            clientDelegate.updatePartialTicks(Minecraft.getInstance().deltaTracker.realtimeDeltaTicks)
         }
 
-        if (entity.beamMode != 0 && !Minecraft.getInstance().isPaused) {
+        if (entity.entity.beamMode != 0 && !Minecraft.getInstance().isPaused) {
             renderTransition(
                 modelNow,
-                entity.beamMode,
-                entity,
-                partialTicks,
+                entity.entity.beamMode,
+                entity.entity,
+                Minecraft.getInstance().deltaTracker.realtimeDeltaTicks,
                 poseMatrix,
                 buffer,
                 packedLight,
@@ -144,30 +155,29 @@ class PokemonRenderer(
 
         modelNow.setLayerContext(buffer, clientDelegate, VaryingModelRepository.getLayers(entity.pokemon.species.resourceIdentifier, clientDelegate))
 
-
-        if (entity.passengers.isNotEmpty()) {
-            renderRiding(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
-        } else {
-            super.render(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
-        }
+        //if (entity.passengers.isNotEmpty()) {
+        //    renderRiding(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
+        //} else {
+            super.render(entity, poseMatrix, buffer, packedLight)
+        //}
 
         modelNow.green = 1F
         modelNow.blue = 1F
         modelNow.resetLayerContext()
-        if (this.shouldRenderLabel(entity)) {
-            this.renderNameTag(entity, entity.effectiveName(), poseMatrix, buffer, packedLight, partialTicks)
-        }
-//        Minecraft.getInstance().bufferBuilders.entityVertexConsumers.draw()
+        //if (this.shouldRenderLabel(entity)) {
+        //    this.renderNameTag(entity, entity.effectiveName(), poseMatrix, buffer, packedLight, partialTicks)
+        //}
+        //  Minecraft.getInstance().bufferBuilders.entityVertexConsumers.draw()
 
-        //Render Held Item
+        ////Render Held Item
         heldItemRenderer.renderOnModel(
-            entity.shownItem,
+            entity.entity.shownItem,
             clientDelegate,
             poseMatrix,
             buffer,
             packedLight,
             false,
-            entity
+            entity.entity
         )
     }
 
@@ -203,7 +213,7 @@ class PokemonRenderer(
             matrix.mul(transformationMatrix)
         }
 
-        super.render(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
+        //super.render(entity, entityYaw, partialTicks, poseMatrix, buffer, packedLight)
         poseMatrix.popPose()
     }
 
@@ -291,7 +301,7 @@ class PokemonRenderer(
         }
     }
 
-    override fun scale(pEntity: PokemonEntity, pPoseStack: PoseStack, pPartialTickTime: Float) {
+    fun scale(pEntity: PokemonEntity, pPoseStack: PoseStack, pPartialTickTime: Float) {
         val scale = pEntity.pokemon.form.baseScale * pEntity.pokemon.scaleModifier * (pEntity.delegate as PokemonClientDelegate).entityScaleModifier
         pPoseStack.scale(scale, scale, scale)
     }
@@ -380,14 +390,14 @@ class PokemonRenderer(
         matrixStack.popPose()
     }
 
-    override fun getFlipDegrees(entity: PokemonEntity): Float = 0F
+    override fun getFlipDegrees(): Float = 0F
 
     // At some point vanilla does something to tha matrix.
     // We want to prevent it from rendering there and instead do it ourselves here.
-    override fun shouldShowName(entity: PokemonEntity): Boolean = false
+    override fun shouldShowName(entity: PokemonEntity, d: Double): Boolean = false
 
     private fun shouldRenderLabel(entity: PokemonEntity): Boolean {
-        if (!super.shouldShowName(entity)) {
+        if (!super.shouldShowName(entity, 1.0)) {
             return false
         }
         if (entity.entityData.get(PokemonEntity.HIDE_LABEL)) {
@@ -401,7 +411,7 @@ class PokemonRenderer(
                 !CobblemonClient.pokedexUsageContext.scanningGuiOpen
     }
 
-    override fun renderNameTag(
+    fun renderNameTag(
         entity: PokemonEntity,
         text: Component,
         matrices: PoseStack,
@@ -461,7 +471,7 @@ class PokemonRenderer(
         }
     }
 
-    private fun drawPokeBall(
+    fun drawPokeBall(
         state: ClientBallDisplay,
         matrixStack: PoseStack,
         scale: Float = 5F,
@@ -494,7 +504,7 @@ class PokemonRenderer(
         ballContext.put(RenderContext.POSABLE_STATE, state)
         model.applyAnimations(null, state, 0F, 0F, 0F, 0F, 0F)
 //        model.animateModel(null, 0f, 0F, 0F)
-        val buffer = ItemRenderer.getFoilBufferDirect(buff, RenderType.entityCutout(texture), false, false)
+        val buffer = ItemRenderer.getFoilBuffer(buff, RenderType.entityCutout(texture), false, false)
 //        matrixStack.scale(scale, scale, scale)
         model.render(ballContext, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, -0x1)
         model.green = 1f
@@ -506,7 +516,7 @@ class PokemonRenderer(
 
     private fun drawPlatform(
             matrixStack: PoseStack,
-            entity: PokemonEntity,
+            entity: PokemonRenderState,
             scale: Float = 1F,
             buff: MultiBufferSource,
             packedLight: Int,
@@ -515,11 +525,27 @@ class PokemonRenderer(
         val model = MiscModelRepository.modelOf(modelResource) ?: return
         matrixStack.pushPose()
         matrixStack.mulPose(Axis.ZP.rotationDegrees(180f))
-        matrixStack.rotateAround(Axis.YP.rotationDegrees(entity.entityData.get(SPAWN_DIRECTION)), 0.0f, 0f, 0.0f)
+        matrixStack.rotateAround(Axis.YP.rotationDegrees(entity.yRot), 0.0f, 0f, 0.0f)
         matrixStack.scale(scale, scale, scale)
-        val buffer = ItemRenderer.getFoilBufferDirect(buff, RenderType.entityCutout(textureResource), false, false)
+        val buffer = ItemRenderer.getFoilBuffer(buff, RenderType.entityCutout(textureResource), false, false)
         model.render(matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, -0x1)
 
         matrixStack.popPose()
+    }
+
+    override fun extractRenderState(
+        livingEntity: PokemonEntity,
+        livingEntityRenderState: PokemonRenderState,
+        f: Float
+    ) {
+        livingEntityRenderState.entity = livingEntity
+        livingEntityRenderState.pokemon = livingEntity.pokemon
+        livingEntityRenderState.delegate = livingEntity.delegate
+        livingEntityRenderState.platform = livingEntity.platform
+        super.extractRenderState(livingEntity, livingEntityRenderState, f)
+    }
+
+    override fun createRenderState(): PokemonRenderState {
+        return PokemonRenderState()
     }
 }

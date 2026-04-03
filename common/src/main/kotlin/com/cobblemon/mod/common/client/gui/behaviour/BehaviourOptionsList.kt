@@ -55,12 +55,12 @@ class BehaviourOptionsList(
 
     override fun renderListSeparators(guiGraphics: GuiGraphics) {}
 
-    override fun getScrollbarPosition() = left + width - 6
+    override fun scrollBarY(): Int = left + width - 6
 
     fun removeEntry(entry: ResourceLocation) {
         children().find { it.resourceLocation == entry }?.let { removeEntry(it) }
         // Resize scrollbar to avoid visual issues upon removal
-        setScrollAmount(if (children().size < 7) 0.0 else getScrollAmount())
+        setScrollAmount(if (children().size < 7) 0.0 else scrollAmount())
     }
 
     fun addEntry(entry: ResourceLocation, alignButtonRight: Boolean) {

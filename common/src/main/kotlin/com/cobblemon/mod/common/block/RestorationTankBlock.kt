@@ -227,23 +227,23 @@ class RestorationTankBlock(settings: Properties) : MultiblockBlock(settings), Wo
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         levelReader: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
+        pos: BlockPos,
         direction: Direction,
-        blockPos2: BlockPos,
-        blockState2: BlockState,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
-        val isTank = blockState2.`is`(this)
-        val part = blockState2.getValue(PART)
-        if (!isTank && part == TankPart.TOP && blockPos2 == neighborPos.below()) {
+        val isTank = state.`is`(this)
+        val part = state.getValue(PART)
+        if (!isTank && part == TankPart.TOP && pos == neighborPos.below()) {
             return Blocks.AIR.defaultBlockState()
-        } else if (!isTank && part == TankPart.BOTTOM && blockPos2 == neighborPos.above()) {
+        } else if (!isTank && part == TankPart.BOTTOM && pos == neighborPos.above()) {
             return Blocks.AIR.defaultBlockState()
         }
-        return blockState2
+        return state
     }
 
     override fun getContainer(

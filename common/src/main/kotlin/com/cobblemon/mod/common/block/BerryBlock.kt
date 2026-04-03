@@ -57,9 +57,6 @@ import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Properties) : BaseEntityBlock(settings), BonemealableBlock, Mulchable, ShearableBlock {
-
-    private val lookupDirections = setOf(Direction.NORTH, Direction.EAST, Direction.WEST, Direction.SOUTH)
-
     /**
      * Returns the [Berry] behind this block,
      * This will be null if it doesn't exist in the [Berries] registry.
@@ -144,7 +141,7 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
     fun determineMutation(world: Level, random: RandomSource, pos: BlockPos, state: BlockState) {
         val mutations = hashSetOf<Berry>()
         val treeEntity = world.getBlockEntity(pos) as BerryBlockEntity
-        for (direction in this.lookupDirections) {
+        for (direction in Direction.Axis.Y.directions) {
             val redirectedPos = pos.offset(direction.unitVec3i)
             val redirectedState = world.getBlockState(redirectedPos)
             val berryBlock = redirectedState.block as? BerryBlock ?: continue
@@ -236,13 +233,13 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
 
     @Deprecated("Deprecated in Java")
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         world: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         return if (state.canSurvive(world, pos)) super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource) else Blocks.AIR.defaultBlockState()

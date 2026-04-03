@@ -267,7 +267,8 @@ class AnimatedModelTextureSupplier(
 
                 val finalColor = (newAlpha shl 24) or (newRed shl 16) or (newGreen shl 8) or newBlue
 
-                texture1.setPixelRGBA(x,y,finalColor) //We aren't using texture 1 anymore so it's easier to override it
+                // TODO: 1.21.4
+                texture1.setPixel(x,y,finalColor) //We aren't using texture 1 anymore so it's easier to override it
             }
         }
         val newTexture = DynamicTexture(texture1)

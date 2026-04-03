@@ -20,6 +20,7 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.core.NonNullList
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
@@ -30,6 +31,9 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.PlacementInfo
+import net.minecraft.world.item.crafting.RecipeBookCategories
+import net.minecraft.world.item.crafting.RecipeBookCategory
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.ShapedRecipePattern
 import net.minecraft.world.level.Level
@@ -43,9 +47,18 @@ class CookingPotRecipe(
     override val seasoningProcessors: List<SeasoningProcessor>
 ) : CookingPotRecipeBase {
     override fun getType() = CobblemonRecipeTypes.COOKING_POT_COOKING
-    override fun canCraftInDimensions(width: Int, height: Int) = true
+    override fun placementInfo(): PlacementInfo? {
+        // TODO: 1.21.4 test
+        return PlacementInfo.createFromOptionals(pattern.ingredients())
+    }
+
+    override fun recipeBookCategory(): RecipeBookCategory {
+        return RecipeBookCategories.CAMPFIRE
+    }
+
+    //override fun canCraftInDimensions(width: Int, height: Int) = true
     override fun getSerializer() = CobblemonRecipeSerializers.COOKING_POT_COOKING
-    override fun getIngredients(): NonNullList<Ingredient> = this.pattern.ingredients()
+    //override fun getIngredients(): NonNullList<Ingredient> = this.pattern.ingredients()
     override fun matches(input: CraftingInput, level: Level): Boolean {
         // Create a filtered CraftingInput with only slots 1-9
         val filteredItems = (0..8).mapNotNull { index ->

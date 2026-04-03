@@ -24,6 +24,7 @@ import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import java.lang.reflect.Type
+import java.util.Optional
 
 // This is an ugly adapter because breaking changes are scary and people would ;(
 object LegacyItemConditionWrapperAdapter : JsonDeserializer<ItemPredicate>, JsonSerializer<ItemPredicate> {
@@ -63,8 +64,10 @@ object LegacyItemConditionWrapperAdapter : JsonDeserializer<ItemPredicate>, Json
             .mapOrElse(
                 { id ->
                     if (isTag) {
-                        val tag = TagKey.create(Registries.ITEM, id)
-                        builder.of(BuiltInRegistries.ITEM, tag)
+                        builder
+                            // TODO: 1.21.4
+                        //val tag = TagKey.create(Registries.ITEM, id)
+                        //builder.of(BuiltInRegistries.ITEM, tag)
                     } else {
                         BuiltInRegistries.ITEM.get(id)
                             .map { builder.of(BuiltInRegistries.ITEM, it.value()) }

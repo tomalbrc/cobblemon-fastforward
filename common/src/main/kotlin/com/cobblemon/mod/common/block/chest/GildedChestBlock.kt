@@ -106,15 +106,15 @@ class GildedChestBlock(settings: Properties, val type: Type = Type.RED) : BaseEn
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         world: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
-    ): BlockState! {
+    ): BlockState {
         if (state.getValue(WATERLOGGED)) scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world))
         return super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
     }
@@ -200,7 +200,8 @@ class GildedChestBlock(settings: Properties, val type: Type = Type.RED) : BaseEn
         if (world.getBlockState(pos.above()).isSolidRender) return InteractionResult.FAIL
         player.openMenu(entity)
         if (!player.level().isClientSide) {
-            PiglinAi.angerNearbyPiglins(player, true)
+            // TODO: 1.21.4
+            PiglinAi.angerNearbyPiglins(world as ServerLevel, player, true)
         }
         return InteractionResult.SUCCESS
     }
@@ -218,7 +219,7 @@ class GildedChestBlock(settings: Properties, val type: Type = Type.RED) : BaseEn
         super.onRemove(state, world, pos, newState, moved)
     }
 
-    override fun getRenderShape(state: BlockState) = RenderShape.ENTITYBLOCK_ANIMATED
+    override fun getRenderShape(state: BlockState) = RenderShape.INVISIBLE
 
     override fun getStateForPlacement(blockPlaceContext: BlockPlaceContext): BlockState {
         return defaultBlockState()

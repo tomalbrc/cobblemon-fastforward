@@ -28,27 +28,44 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
 import com.mojang.math.Axis
+import net.minecraft.client.renderer.entity.state.EntityRenderState
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.HumanoidArm
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemDisplayContext
 import org.joml.Quaternionf
+import kotlin.text.get
 
 @Environment(value = EnvType.CLIENT)
-class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : EntityRenderer<PokeRodFishingBobberEntity>(context) {
+class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : EntityRenderer<PokeRodFishingBobberEntity, PokeBobberEntityRenderer.PokeRodFishingBobberRenderState>(context) {
 
-    override fun render(fishingBobberEntity: PokeRodFishingBobberEntity, elapsedPartialTicks: Float, tickDelta: Float, matrixStack: PoseStack, vertexConsumerProvider: MultiBufferSource, light: Int) {
+    class PokeRodFishingBobberRenderState() : EntityRenderState() {
+        lateinit var entity: PokeRodFishingBobberEntity
+        var playerOwner: Player? = null
+    }
+
+    override fun render(
+        entityRenderState: PokeRodFishingBobberRenderState,
+        matrixStack: PoseStack,
+        vertexConsumerProvider: MultiBufferSource,
+        light: Int
+    ) {
+        val tickDelta = 0.1f;
+
         var playerPosXWorld: Double
         val eyeHeightOffset: Float
         val playerPosZWorld: Double
         val playerPosYWorld: Double
         val playerEyeYWorld: Double
-        val playerEntity = fishingBobberEntity.playerOwner ?: return
+        val playerEntity = entityRenderState.playerOwner ?: return
 
         val berryAdjustY = 0.0 // for tweaking height pos of some berry baits
         val berryAdjustX = 0.0 // for tweaking width pos of some berry baits
 
         matrixStack.pushPose() // prepare for overall rendering transforms
 
+        val fishingBobberEntity = entityRenderState.entity
         // Generate controlled random pitch and yaw for each cast, with constraints
         if (fishingBobberEntity.tickCount <= 1) {
             // Random yaw within a constrained range to allow for limited tilting
@@ -165,14 +182,14 @@ class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : Entit
 
         // render the bait
         Minecraft.getInstance().itemRenderer.renderStatic(
-                pokeBobberBaitItemStack,
-                ItemDisplayContext.GROUND,
-                light,
-                OverlayTexture.NO_OVERLAY,
-                matrixStack,
-                vertexConsumerProvider,
-                fishingBobberEntity.level(),
-                0
+            pokeBobberBaitItemStack,
+            ItemDisplayContext.GROUND,
+            light,
+            OverlayTexture.NO_OVERLAY,
+            matrixStack,
+            vertexConsumerProvider,
+            fishingBobberEntity.level(),
+            0
         )
 
         matrixStack.popPose() // close bait rendering transforms
@@ -183,6 +200,7 @@ class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : Entit
         if ((item !is PokerodItem) || item.pokeRodId != pokeRodId) {
             armOffset = -armOffset
         }
+
         val handSwingProgress = playerEntity.getAttackAnim(tickDelta)
         val swingAngle = Mth.sin(Mth.sqrt(handSwingProgress) * Math.PI.toFloat())
         val bodyYawRadians = Mth.lerp(tickDelta, playerEntity.yBodyRotO, playerEntity.yBodyRot) * (Math.PI.toFloat() / 180)
@@ -226,7 +244,21 @@ class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : Entit
         // So we mimic their fix here.
         vertexConsumer2.addVertex(0f, 0f, 0f).setColor(0, 0, 0, 255).setNormal(0f, 0f, 0f);
 
-        super.render(fishingBobberEntity, elapsedPartialTicks, tickDelta, matrixStack, vertexConsumerProvider, light)
+        super.render(entityRenderState, matrixStack, vertexConsumerProvider, light)
+    }
+
+    override fun extractRenderState(
+        entity: PokeRodFishingBobberEntity,
+        entityRenderState: PokeRodFishingBobberRenderState,
+        f: Float
+    ) {
+        entityRenderState.entity = entity
+        entityRenderState.playerOwner = entity.playerOwner
+        super.extractRenderState(entity, entityRenderState, f)
+    }
+
+    override fun createRenderState(): PokeRodFishingBobberRenderState {
+        return PokeRodFishingBobberRenderState()
     }
 
     fun adjustBerry(berryBait: ItemStack): Pair<Double, Double> {
@@ -292,8 +324,8 @@ class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : Entit
             vertexBuffer.addVertex(matrixEntry.pose(), startX, startY, startZ).setColor(colorObj.red, colorObj.green, colorObj.blue, 255).setNormal(matrixEntry, deltaXSegment, deltaYSegment, deltaZSegment)
         }
     }
-
-    override fun getTextureLocation(entity: PokeRodFishingBobberEntity): ResourceLocation {
+    // TODO: 1.21.4
+    fun getTextureLocation(entity: PokeRodFishingBobberEntity): ResourceLocation {
         return cobblemonResource("textures/item/fishing/bobber_hook.png")
     }
 

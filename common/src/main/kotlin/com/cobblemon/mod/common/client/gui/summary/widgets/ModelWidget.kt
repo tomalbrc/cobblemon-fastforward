@@ -119,14 +119,15 @@ class ModelWidget(
             blockLight = blockLight
         )
 
-        heldItemRenderer.renderOnModel(
-            pokemon.heldItem,
-            state,
-            matrices,
-            context.bufferSource(),
-            light = 0xF000F0,
-            true
-        )
+        // TODO: 1.21.4
+        //heldItemRenderer.renderOnModel(
+        //    pokemon.heldItem,
+        //    state,
+        //    matrices,
+        //    context,
+        //    light = 0xF000F0,
+        //    true
+        //)
 
         matrices.popPose()
         context.disableScissor()

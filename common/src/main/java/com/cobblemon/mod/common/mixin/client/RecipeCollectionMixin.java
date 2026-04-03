@@ -24,30 +24,31 @@ import java.util.Set;
 
 @Mixin(RecipeCollection.class)
 public class RecipeCollectionMixin {
+    // TODO: 1.21.4
 
-    @Shadow @Final private Set<RecipeHolder<?>> fitsDimensions;
-
-    @Shadow @Final private Set<RecipeHolder<?>> craftable;
-
-    @Shadow @Final private List<RecipeHolder<?>> recipes;
-
-    @Inject(method = "canCraft", at = @At("HEAD"), cancellable = true)
-    private void customCanCraft(StackedContents handler, int width, int height, RecipeBook book, CallbackInfo ci) {
-        for (RecipeHolder<?> recipeHolder : recipes) {
-            boolean bl = recipeHolder.value().canCraftInDimensions(width, height) && book.contains(recipeHolder);
-            if (bl) {
-                fitsDimensions.add(recipeHolder);
-            } else {
-                fitsDimensions.remove(recipeHolder);
-            }
-
-            if (bl && handler.canCraft(recipeHolder.value(), null)) {
-                craftable.add(recipeHolder);
-            } else {
-                craftable.remove(recipeHolder);
-            }
-        }
-
-        ci.cancel();
-    }
+    //@Shadow @Final private Set<RecipeHolder<?>> fitsDimensions;
+//
+    //@Shadow @Final private Set<RecipeHolder<?>> craftable;
+//
+    //@Shadow @Final private List<RecipeHolder<?>> recipes;
+//
+    //@Inject(method = "canCraft", at = @At("HEAD"), cancellable = true)
+    //private void customCanCraft(StackedContents handler, int width, int height, RecipeBook book, CallbackInfo ci) {
+    //    for (RecipeHolder<?> recipeHolder : recipes) {
+    //        boolean bl = recipeHolder.value().canCraftInDimensions(width, height) && book.contains(recipeHolder);
+    //        if (bl) {
+    //            fitsDimensions.add(recipeHolder);
+    //        } else {
+    //            fitsDimensions.remove(recipeHolder);
+    //        }
+//
+    //        if (bl && handler.canCraft(recipeHolder.value(), null)) {
+    //            craftable.add(recipeHolder);
+    //        } else {
+    //            craftable.remove(recipeHolder);
+    //        }
+    //    }
+//
+    //    ci.cancel();
+    //}
 }

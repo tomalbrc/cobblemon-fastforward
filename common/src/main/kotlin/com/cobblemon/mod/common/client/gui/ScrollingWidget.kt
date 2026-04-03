@@ -61,21 +61,22 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
         ) else null
         val renderBackground = false
         if (renderBackground) {
-            context.setColor(0.125f, 0.125f, 0.125f, 1.0f)
-            context.blit(
-                Screen.MENU_BACKGROUND,
-                this.left,
-                this.y,
-                right.toFloat(),
-                (this.bottom + scrollAmount.toInt()).toFloat(),
-                this.right - this.left,
-                this.bottom - this.y, 32, 32
-            )
-            context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
+            // TODO: 1.21.4
+            //context.setColor(0.125f, 0.125f, 0.125f, 1.0f)
+            //context.blit(
+            //    Screen.MENU_BACKGROUND,
+            //    this.left,
+            //    this.y,
+            //    right.toFloat(),
+            //    (this.bottom + scrollAmount.toInt()).toFloat(),
+            //    this.right - this.left,
+            //    this.bottom - this.y, 32, 32
+            //)
+            //context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
         }
 
         val l1 = this.rowLeft
-        val l = this.y + 4 - scrollAmount.toInt()
+        val l = this.y + 4 - scrollAmount().toInt()
 
         this.enableScissor(context)
         if (asAccessor.renderHeader) {
@@ -90,7 +91,7 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
             this.renderHorizontalShadows(context, mouseX, mouseY, delta)
         }
 
-        val maxScroll = this.maxScroll
+        val maxScroll = this.maxScrollAmount()
         if (maxScroll > 0) {
             renderScrollbar(context, mouseX, mouseY, delta)
         }
@@ -100,14 +101,14 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
     }
 
     open fun renderScrollbar(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float){
-        val xLeft = this.scrollbarPosition
+        val xLeft = this.scrollBarY()
         val xRight = xLeft + scrollBarWidth
 
         val barHeight = this.bottom - this.y
 
-        var j2 = ((barHeight * barHeight).toFloat() / this.maxPosition.toFloat()).toInt()
+        var j2 = ((barHeight * barHeight).toFloat() / this.maxScrollAmount().toFloat()).toInt()
         j2 = Mth.clamp(j2, 32, barHeight - 8)
-        var k1 = scrollAmount.toInt() * (barHeight - j2) / this.maxScroll + this.y
+        var k1 = scrollAmount().toInt() * (barHeight - j2) / this.maxScrollAmount() + this.y
         if (k1 < this.y) {
             k1 = this.y
         }
@@ -118,22 +119,24 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
     }
 
     open fun renderHorizontalShadows(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float){
-        context.setColor(0.25f, 0.25f, 0.25f, 1.0f)
-        context.blit(
-            Screen.MENU_BACKGROUND,
-            this.left, 0, 0.0f, 0.0f,
-            this.width,
-            this.y, 32, 32
-        )
-        context.blit(
-            Screen.MENU_BACKGROUND,
-            this.left,
-            this.bottom, 0.0f,
-            bottom.toFloat(),
-            this.width,
-            this.height - this.bottom, 32, 32
-        )
-        context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
+        //context.setColor(0.25f, 0.25f, 0.25f, 1.0f)
+        //context.blit(
+        //    Screen.MENU_BACKGROUND,
+        //    this.left, 0, 0.0f, 0.0f,
+        //    this.width,
+        //    this.y, 32, 32
+        //)
+        // TODO: 1.21.4
+        //context.blit(
+        //    RenderType.guiOverlay(),
+        //    Screen.MENU_BACKGROUND,
+        //    this.left,
+        //    this.bottom, 0.0f,
+        //    bottom.toFloat(),
+        //    this.width,
+        //    this.height - this.bottom, 32, 32
+        //)
+        //context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
         context.fillGradient(
             RenderType.guiOverlay(),
             this.left,
@@ -196,14 +199,14 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
     }
 
     override fun getRowTop(index: Int): Int {
-        return this.y - scrollAmount.toInt() + (index * this.itemHeight)
+        return this.y - scrollAmount().toInt() + (index * this.itemHeight)
     }
 
     override fun getRowBottom(index: Int): Int {
         return this.getRowTop(index) + this.itemHeight
     }
 
-    override fun getScrollbarPosition(): Int = this.left + this.width - this.scrollBarWidth
+    override fun scrollBarY(): Int = this.left + this.width - this.scrollBarWidth
 
     abstract class Slot<T : Slot<T>>(): Entry<T>() {
         // Override render to show each individual element

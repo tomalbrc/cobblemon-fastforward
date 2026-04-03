@@ -9,6 +9,7 @@
 package com.cobblemon.mod.common.block
 
 import com.cobblemon.mod.common.CobblemonBlocks
+import com.cobblemon.mod.common.client.gui.interact.wheel.Orientation
 import com.mojang.serialization.MapCodec
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -99,22 +100,29 @@ class SaccharineLogSlatheredBlock(properties: Properties) : HorizontalDirectiona
         return super.getStateForPlacement(context)
     }
 
-    override fun neighborChanged(state: BlockState, level: Level, pos: BlockPos, neighborBlock: Block, neighborPos: BlockPos,  movedByPiston: Boolean) {
+    override fun neighborChanged(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        block: Block,
+        orientation: net.minecraft.world.level.redstone.Orientation?,
+        movedByPiston: Boolean
+    ) {
         val facingDirection = state.getValue(FACING)
         val targetPos = pos.relative(facingDirection)
+// TODO: 1.21.4
+        //if (neighborPos == targetPos) {
+        //    val fluidState = level.getFluidState(neighborPos)
+        //    // Revert log to non-honey block if touching fluid
+        //    if (fluidState.amount > 3) {
+        //        val newState = CobblemonBlocks.SACCHARINE_LOG.defaultBlockState()
+        //            .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS))
+        //        level.playSound(null, pos, SoundEvents.GENERIC_SWIM, SoundSource.BLOCKS)
+        //        SaccharineLogBlock.changeLogType(level, pos, newState)
+        //    }
+        //}
 
-        if (neighborPos == targetPos) {
-            val fluidState = level.getFluidState(neighborPos)
-            // Revert log to non-honey block if touching fluid
-            if (fluidState.amount > 3) {
-                val newState = CobblemonBlocks.SACCHARINE_LOG.defaultBlockState()
-                    .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS))
-                level.playSound(null, pos, SoundEvents.GENERIC_SWIM, SoundSource.BLOCKS)
-                SaccharineLogBlock.changeLogType(level, pos, newState)
-            }
-        }
-
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston)
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston)
     }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {

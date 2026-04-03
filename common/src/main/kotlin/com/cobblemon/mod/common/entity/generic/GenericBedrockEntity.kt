@@ -153,6 +153,7 @@ class GenericBedrockEntity(world: Level) : Entity(CobblemonEntities.GENERIC_BEDR
         damageSource: DamageSource,
         f: Float
     ): Boolean {
-        TODO("Not yet implemented")
+        //TODO("Not yet implemented")
+        return false;
     }
 }

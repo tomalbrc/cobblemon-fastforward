@@ -31,10 +31,10 @@ class MoveDescriptionScrollList(
     init {
         this.y = this.listY
         this.x = this.listX
-        this.setRenderHeader(false, 0)
+        this.headerHeight = 0
     }
 
-    override fun getScrollbarPosition(): Int {
+    override fun scrollBarX(): Int {
         return x + width - 3
     }
 
@@ -60,11 +60,11 @@ class MoveDescriptionScrollList(
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, deltaX: Double, deltaY: Double): Boolean {
         if (scrolling) {
             if (mouseY < y) {
-                scrollAmount = 0.0
+                setScrollAmount(0.0)
             } else if (mouseY > bottom) {
-                scrollAmount = maxScroll.toDouble()
+                setScrollAmount(maxScrollAmount().toDouble())
             } else {
-                scrollAmount += deltaY
+                setScrollAmount(scrollAmount() + deltaY)
             }
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)
@@ -73,8 +73,8 @@ class MoveDescriptionScrollList(
     override fun renderListBackground(guiGraphics: GuiGraphics) {}
 
     private fun updateScrollingState(mouseX: Double, mouseY: Double) {
-        scrolling = mouseX >= getScrollbarPosition().toDouble()
-                && mouseX < (getScrollbarPosition() + 3).toDouble()
+        scrolling = mouseX >= scrollBarX().toDouble()
+                && mouseX < (scrollBarX() + 3).toDouble()
                 && mouseY >= y
                 && mouseY < bottom
     }

@@ -48,6 +48,7 @@ class CobblemonRecipeCategories {
         return BuiltInRegistries.RECIPE_BOOK_CATEGORY.getValue(this.id)!!
     }
 }
+
 // TODO: 1.21.4
 object CobblemonRecipeBookTypes {
     const val COOKING_POT_NAME = "COBBLEMON_COOKING_POT"

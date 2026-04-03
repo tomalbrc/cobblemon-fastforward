@@ -91,10 +91,10 @@ abstract class SpawnablePosition {
     /** A list of markers that can be used to identify this spawnable position for arbitrary conditions. */
     val markers = mutableSetOf<String>()
 
-    val biomeRegistry: Registry<Biome> by lazy { world.registryAccess().get(Registries.BIOME).orElseThrow().value() }
-    val blockRegistry: Registry<Block> by lazy { world.registryAccess().get(Registries.BLOCK).orElseThrow().value() }
-    val fluidRegistry: Registry<Fluid> by lazy { world.registryAccess().get(Registries.FLUID).orElseThrow().value() }
-    val enchantmentRegistry: Registry<Enchantment> by lazy { world.registryAccess().get(Registries.ENCHANTMENT).orElseThrow().value() }
+    val biomeRegistry: Registry<Biome> by lazy { world.registryAccess().lookupOrThrow(Registries.BIOME) }
+    val blockRegistry: Registry<Block> by lazy { world.registryAccess().lookupOrThrow(Registries.BLOCK) }
+    val fluidRegistry: Registry<Fluid> by lazy { world.registryAccess().lookupOrThrow(Registries.FLUID) }
+    val enchantmentRegistry: Registry<Enchantment> by lazy { world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT) }
 
     val biomeName: ResourceLocation
         get() = this.biomeRegistry.getKey(biome)!!
@@ -112,7 +112,7 @@ abstract class SpawnablePosition {
         val structures = mutableSetOf<Holder<Structure>>()
 
         fun loadStructures(structureAccess: StructureManager, pos: BlockPos) {
-            val registry = structureAccess.registryAccess().get(Registries.STRUCTURE).orElseThrow().value()
+            val registry = structureAccess.registryAccess().lookupOrThrow(Registries.STRUCTURE)
             structureAccess.startsForStructure(ChunkPos(pos)) { structure ->
                 val entry = registry.wrapAsHolder(structure)
                 structures.add(entry)

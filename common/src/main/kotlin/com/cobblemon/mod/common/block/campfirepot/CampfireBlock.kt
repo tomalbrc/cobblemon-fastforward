@@ -11,6 +11,7 @@ package com.cobblemon.mod.common.block.campfirepot
 import com.cobblemon.mod.common.CobblemonBlockEntities
 import com.cobblemon.mod.common.CobblemonSounds
 import com.cobblemon.mod.common.block.entity.CampfireBlockEntity
+import com.cobblemon.mod.common.client.gui.interact.wheel.Orientation
 import com.cobblemon.mod.common.item.CampfirePotItem
 import com.cobblemon.mod.common.util.playSoundServer
 import com.mojang.serialization.Codec
@@ -211,13 +212,13 @@ class CampfireBlock(settings: Properties, val isSoul: Boolean) : BaseEntityBlock
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         world: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         return if (direction == state.getValue(FACING) && !state.canSurvive(world, pos)) Blocks.AIR.defaultBlockState()
@@ -287,10 +288,10 @@ class CampfireBlock(settings: Properties, val isSoul: Boolean) : BaseEntityBlock
         level: Level,
         pos: BlockPos,
         neighborBlock: Block,
-        neighborPos: BlockPos,
+        orientation: net.minecraft.world.level.redstone.Orientation?,
         movedByPiston: Boolean
     ) {
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston)
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston)
         val isPowered = level.hasNeighborSignal(pos)
         val blockEntity = level.getBlockEntity(pos) as? CampfireBlockEntity ?: return
 

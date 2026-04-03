@@ -9,8 +9,12 @@
 package com.cobblemon.mod.common.client
 
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate
+import com.cobblemon.mod.common.entity.PosableEntity
+import com.cobblemon.mod.common.entity.generic.GenericBedrockEntity
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import net.minecraft.util.Mth
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.phys.Vec3
 
 /**
@@ -64,7 +68,7 @@ object MountedPokemonAnimationRenderController {
         forcedDeltas[pokemon.id] = partialTickTime
     }
 
-    fun getPartialTick(pokemon: PokemonEntity) : Float? {
+    fun getPartialTick(pokemon: Entity) : Float? {
         return forcedDeltas[pokemon.id]
     }
 

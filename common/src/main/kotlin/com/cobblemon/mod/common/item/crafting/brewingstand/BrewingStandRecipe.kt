@@ -13,16 +13,11 @@ import com.cobblemon.mod.common.CobblemonRecipeTypes
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import mezz.jei.api.recipe.vanilla.IJeiBrewingRecipe
-import net.minecraft.client.Minecraft
 import net.minecraft.core.HolderLookup
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.crafting.Ingredient
-import net.minecraft.world.item.crafting.Recipe
-import net.minecraft.world.item.crafting.RecipeManager
-import net.minecraft.world.item.crafting.RecipeSerializer
+import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 
 class BrewingStandRecipe(
@@ -32,11 +27,23 @@ class BrewingStandRecipe(
     val result: ItemStack
 ) : Recipe<BrewingStandInput> {
 
+    var placementInfo: PlacementInfo = PlacementInfo.create(listOf(input, bottle))
+
     override fun getType() = CobblemonRecipeTypes.BREWING_STAND
-    override fun canCraftInDimensions(width: Int, height: Int) = true
+
+    override fun placementInfo(): PlacementInfo {
+        return this.placementInfo
+    }
+
+    override fun recipeBookCategory(): RecipeBookCategory {
+        return RecipeBookCategory()
+    }
+
+    // TODO: 1.21.4
+    //override fun canCraftInDimensions(width: Int, height: Int) = true
     override fun getSerializer() = CobblemonRecipeSerializers.BREWING_STAND
     override fun assemble(input: BrewingStandInput, registries: HolderLookup.Provider): ItemStack? = result.copy()
-    override fun getResultItem(registries: HolderLookup.Provider): ItemStack? = result.copy()
+    //override fun getResultItem(registries: HolderLookup.Provider): ItemStack? = result.copy()
 
     override fun matches(input: BrewingStandInput, level: Level): Boolean {
         val ingredientMatches = this.input.test(input.getIngredient())
@@ -49,17 +56,21 @@ class BrewingStandRecipe(
 
     companion object {
         fun isBottle(itemStack: ItemStack, recipeManager: RecipeManager): Boolean {
-            val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
-            return recipes.any { recipe ->
-                recipe.value.bottle.test(itemStack)
-            }
+            // TODO: 1.21.4
+            //val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
+            //return recipes.any { recipe ->
+            //    recipe.value.bottle.test(itemStack)
+            //}
+            return false
         }
 
         fun isInput(itemStack: ItemStack, recipeManager: RecipeManager): Boolean {
-            val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
-            return recipes.any { recipe ->
-                recipe.value.input.test(itemStack)
-            }
+            // TODO: 1.21.4
+            //val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
+            //return recipes.any { recipe ->
+            //    recipe.value.input.test(itemStack)
+            //}
+            return false
         }
     }
 

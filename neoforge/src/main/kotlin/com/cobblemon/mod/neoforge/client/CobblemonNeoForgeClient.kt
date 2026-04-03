@@ -14,24 +14,16 @@ import com.cobblemon.mod.common.CobblemonItems
 import com.cobblemon.mod.common.api.pokeball.PokeBalls
 import com.cobblemon.mod.common.client.CobblemonClient
 import com.cobblemon.mod.common.client.CobblemonClient.pokedexUsageContext
-import com.cobblemon.mod.common.client.CobblemonClient.reloadCodedAssets
 import com.cobblemon.mod.common.client.gui.config.CobblemonConfigScreen
 import com.cobblemon.mod.common.client.keybind.CobblemonKeyBinds
 import com.cobblemon.mod.common.client.pokedex.PokedexType
-import com.cobblemon.mod.common.client.render.atlas.CobblemonAtlases
-import com.cobblemon.mod.common.client.render.item.CobblemonModelPredicateRegistry
-import com.cobblemon.mod.common.client.render.shader.CobblemonShaders
 import com.cobblemon.mod.common.item.PokedexItem
 import com.cobblemon.mod.common.particle.CobblemonParticles
 import com.cobblemon.mod.common.particle.SnowstormParticleType
-import com.cobblemon.mod.common.util.cobblemonResource
 import com.cobblemon.mod.common.util.isUsingPokedex
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import java.util.concurrent.CompletableFuture
-import java.util.function.Supplier
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
-import net.minecraft.client.color.item.ItemColor
+import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.LayerDefinition
@@ -39,12 +31,10 @@ import net.minecraft.client.particle.ParticleProvider
 import net.minecraft.client.particle.SpriteSet
 import net.minecraft.client.renderer.ItemBlockRenderTypes
 import net.minecraft.client.renderer.RenderType
-import net.minecraft.client.renderer.ShaderInstance
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.entity.EntityRenderers
-import net.minecraft.client.resources.model.ModelResourceLocation
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
 import net.minecraft.server.packs.resources.PreparableReloadListener
@@ -60,18 +50,12 @@ import net.neoforged.fml.ModContainer
 import net.neoforged.fml.ModList
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.neoforge.client.ClientHooks
-import net.neoforged.neoforge.client.event.ClientTickEvent
-import net.neoforged.neoforge.client.event.ModelEvent
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent
-import net.neoforged.neoforge.client.event.RegisterShadersEvent
-import net.neoforged.neoforge.client.event.RenderGuiEvent
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent
+import net.neoforged.neoforge.client.event.*
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers
 import net.neoforged.neoforge.common.NeoForge
 import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
+import java.util.function.Supplier
 
 object CobblemonNeoForgeClient : CobblemonClientImplementation {
 
@@ -81,7 +65,7 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
             addListener(::onKeyMappingRegister)
             addListener(::onRegisterParticleProviders)
             addListener(::register3dModels)
-            addListener(::onRegisterReloadListener)
+            //addListener(::onRegisterReloadListener)        // TODO: 1.21.4
             addListener(::onShaderRegistration)
         }
         with(NeoForge.EVENT_BUS) {
@@ -94,7 +78,7 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
     private fun onClientSetup(event: FMLClientSetupEvent) {
         event.enqueueWork {
             CobblemonClient.initialize(this)
-            CobblemonModelPredicateRegistry.registerPredicates()
+            //CobblemonModelPredicateRegistry.registerPredicates()
         }
         NeoForgeClientPlatformEventHandler.register()
 
@@ -104,36 +88,37 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
         })
     }
 
-    private fun onRegisterReloadListener(event: RegisterClientReloadListenersEvent) {
-        event.registerReloadListener { synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor ->
-            val atlasFutures = mutableListOf<CompletableFuture<Void>>()
-            CobblemonAtlases.atlases.forEach {
-                atlasFutures.add(
-                    it.reload(
-                        synchronizer,
-                        manager,
-                        prepareProfiler,
-                        applyProfiler,
-                        prepareExecutor,
-                        applyExecutor
-                    )
-                )
-            }
-            val result = CompletableFuture.allOf(*atlasFutures.toTypedArray()).thenRun {
-                reloadCodedAssets(manager)
-            }
-            result
-        }
+    //private fun onRegisterReloadListener(event: RegisterClientReloadListenersEvent) {
+    //    event.registerReloadListener { synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor ->
+    //        val atlasFutures = mutableListOf<CompletableFuture<Void>>()
+    //        CobblemonAtlases.atlases.forEach {
+    //            atlasFutures.add(
+    //                it.reload(
+    //                    synchronizer,
+    //                    manager,
+    //                    prepareProfiler,
+    //                    applyProfiler,
+    //                    prepareExecutor,
+    //                    applyExecutor
+    //                )
+    //            )
+    //        }
+    //        val result = CompletableFuture.allOf(*atlasFutures.toTypedArray()).thenRun {
+    //            reloadCodedAssets(manager)
+    //        }
+    //        result
+    //    }
 
-    }
+    //}
 
     private fun onShaderRegistration(event: RegisterShadersEvent) {
-        event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_add"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
-            CobblemonShaders.PARTICLE_BLEND = it
-        }
-        event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_cutout"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
-            CobblemonShaders.PARTICLE_CUTOUT = it
-        }
+        // TODO: 1.21.4
+        //event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_add"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
+        //    CobblemonShaders.PARTICLE_BLEND = it
+        //}
+        //event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_cutout"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
+        //    CobblemonShaders.PARTICLE_CUTOUT = it
+        //}
     }
 
     override fun registerLayer(modelLayer: ModelLayerLocation, supplier: Supplier<LayerDefinition>) {
@@ -152,8 +137,8 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
     }
 
     @Suppress("DEPRECATION")
-    override fun registerItemColors(provider: ItemColor, vararg items: Item) {
-        Minecraft.getInstance().itemColors.register(provider, *items)
+    override fun registerItemColors(provider: ItemTintSource, vararg items: Item) {        // TODO: 1.21.4
+        //Minecraft.getInstance().itemColors.register(provider, *items)
     }
 
     @Suppress("DEPRECATION")
@@ -171,17 +156,19 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
 
     private fun register3dModels(event: ModelEvent.RegisterAdditional) {
         PokeBalls.all().forEach { pokeBall ->
-            event.register(ModelResourceLocation(pokeBall.model3d, "standalone"))
+            event.register(pokeBall.model3d.withPrefix("standalone/"))
         }
-        PokedexType.entries.toList().forEach { pokedex ->
-            event.register(ModelResourceLocation(pokedex.getItemModelPath(), "standalone"))
-            event.register(ModelResourceLocation(pokedex.getItemModelPath("scanning"), "standalone"))
-            event.register(ModelResourceLocation(pokedex.getItemModelPath("flat"), "standalone"))
-            event.register(ModelResourceLocation(pokedex.getItemModelPath("flat_off"), "standalone"))
-            event.register(ModelResourceLocation(pokedex.getItemModelPath("off"), "standalone"))
+
+        PokedexType.entries.forEach { pokedex ->
+            event.register(pokedex.getItemModelPath().withPrefix("standalone/"))
+            event.register(pokedex.getItemModelPath("scanning").withPrefix("standalone/"))
+            event.register(pokedex.getItemModelPath("flat").withPrefix("standalone/"))
+            event.register(pokedex.getItemModelPath("flat_off").withPrefix("standalone/"))
+            event.register(pokedex.getItemModelPath("off").withPrefix("standalone/"))
         }
+
         CobblemonItems.wearables.forEach { wearable ->
-            event.register(ModelResourceLocation(wearable.getModel3d(),"standalone"))
+            event.register(wearable.getModel3d().withPrefix("standalone/"))
         }
     }
 

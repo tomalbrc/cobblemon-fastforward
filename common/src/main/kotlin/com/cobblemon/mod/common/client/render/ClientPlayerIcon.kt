@@ -18,6 +18,7 @@ import com.mojang.blaze3d.vertex.*
 import com.mojang.math.Axis
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.CoreShaders
 import net.minecraft.client.renderer.GameRenderer
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
@@ -113,8 +114,7 @@ abstract class ClientPlayerIcon(expiryTime: Int? = null) {
     /** Sets the shading and gl states of the quad then queues for drawing. */
     private fun drawTag(poseStack: PoseStack) {
         // texture
-        // TODO: 1.21.4
-        //RenderSystem.setShader { GameRenderer.getPositionTexColorShader() }
+        RenderSystem.setShader(CoreShaders.POSITION_TEX_COLOR)
         RenderSystem.setShaderTexture(0, texture)
         RenderSystem.setShaderColor(1f, 1f, 1f, alpha)
 

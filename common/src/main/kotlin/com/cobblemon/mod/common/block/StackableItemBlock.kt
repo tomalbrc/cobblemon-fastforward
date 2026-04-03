@@ -173,13 +173,13 @@ class StackableItemBlock(settings: Properties, val type: StackableItemBlockType)
     override fun getFluidState(blockState: BlockState): FluidState? = if (blockState.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(blockState)
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         world: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         if (state.getValue(WATERLOGGED)) {

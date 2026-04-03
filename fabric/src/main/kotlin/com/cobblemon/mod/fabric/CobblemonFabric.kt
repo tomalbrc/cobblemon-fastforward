@@ -61,6 +61,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.commands.synchronization.ArgumentTypeInfo
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.network.syncher.EntityDataSerializers
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
@@ -155,7 +156,7 @@ object CobblemonFabric : CobblemonImplementation {
                 Cobblemon.dataProvider.sync(player)
             }
         }
-        ServerLifecycleEvents.SERVER_STARTING.register { server ->
+        ServerLifecycleEvents.SERVER_STARTED.register { server ->
             this.server = server
             PlatformEvents.SERVER_STARTING.post(ServerEvent.Starting(server))
             CobblemonStructures.registerJigsaws(server)
@@ -363,7 +364,12 @@ object CobblemonFabric : CobblemonImplementation {
 
     private class CobblemonReloadListener(private val identifier: ResourceLocation, private val reloader: PreparableReloadListener, private val dependencies: Collection<ResourceLocation>) : IdentifiableResourceReloadListener {
 
-        override fun reload(synchronizer: PreparableReloadListener.PreparationBarrier, manager: ResourceManager, prepareProfiler: ProfilerFiller, applyProfiler: ProfilerFiller, prepareExecutor: Executor, applyExecutor: Executor): CompletableFuture<Void> = this.reloader.reload(synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor)
+        override fun reload(
+            synchronizer: PreparableReloadListener.PreparationBarrier,
+            manager: ResourceManager,
+            applyExecutor: Executor,
+            executor2: Executor
+        ): CompletableFuture<Void> = this.reloader.reload(synchronizer, manager, applyExecutor, executor2)
 
         override fun getFabricId(): ResourceLocation = this.identifier
 

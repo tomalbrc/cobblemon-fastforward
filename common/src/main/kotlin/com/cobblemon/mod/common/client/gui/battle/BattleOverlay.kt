@@ -493,7 +493,8 @@ class BattleOverlay : Gui(Minecraft.getInstance()), Schedulable {
         val texture = VaryingModelRepository.getTexture(state.pokeBall.name, state)
         val renderType = RenderType.entityCutout(texture)//model.getLayer(texture)
 
-        RenderSystem.applyModelViewMatrix()
+        // TODO: 1.21.4
+        //RenderSystem.applyModelViewMatrix()
         val quaternion1 = Axis.YP.rotationDegrees(-32F * if (reversed) -1F else 1F)
         val quaternion2 = Axis.XP.rotationDegrees(5F)
 

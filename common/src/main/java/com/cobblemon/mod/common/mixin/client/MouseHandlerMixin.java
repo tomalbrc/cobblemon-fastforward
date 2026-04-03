@@ -42,7 +42,8 @@ import static net.minecraft.util.Mth.lerp;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
-    @Shadow private double accumulatedScrollY;
+    // TODO: 1.21.4
+    //@Shadow private double accumulatedScrollY;
     @Shadow @Final private Minecraft minecraft;
 
     @Unique SmoothDouble xMouseSmoother = new SmoothDouble();
@@ -67,51 +68,52 @@ public abstract class MouseHandlerMixin {
 
     @Unique private double cobblemon$timeDelta;
 
-    @Inject(
-            method = "onScroll",
-            at = @At(
-                    value = "FIELD",
-                    target="Lnet/minecraft/client/MouseHandler;accumulatedScrollY:D",
-                    opcode = Opcodes.PUTFIELD,
-                    ordinal = 2,
-                    shift = At.Shift.BEFORE
-            ),
-            cancellable = true
-    )
-    public void cobblemon$scrollParty(long window, double horizontal, double vertical, CallbackInfo ci) {
-        if (PartySendBinding.INSTANCE.getWasDown()) {
-            int i = (int) accumulatedScrollY;
-            if (i > 0) {
-                accumulatedScrollY -= i;
-                CobblemonClient.INSTANCE.getStorage().shiftSelected(false);
-                ci.cancel();
-                PartySendBinding.INSTANCE.actioned();
-                PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
-            } else if (i < 0) {
-                accumulatedScrollY -= i;
-                CobblemonClient.INSTANCE.getStorage().shiftSelected(true);
-                ci.cancel();
-                PartySendBinding.INSTANCE.actioned();
-                PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
-            }
-        }
-    }
-
-    @Inject(
-        method = "onScroll",
-        at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"
-        ),
-        cancellable = true
-    )
-    public void cobblemon$doPokedexZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
-        PokedexUsageContext usageContext = CobblemonClient.INSTANCE.getPokedexUsageContext();
-        if (usageContext.getScanningGuiOpen()) {
-            usageContext.adjustZoom(vertical);
-            ci.cancel();
-        }
-    }
+    // TODO: 1.21.4
+    //@Inject(
+    //        method = "onScroll",
+    //        at = @At(
+    //                value = "FIELD",
+    //                target="Lnet/minecraft/client/MouseHandler;accumulatedScrollY:D",
+    //                opcode = Opcodes.PUTFIELD,
+    //                ordinal = 2,
+    //                shift = At.Shift.BEFORE
+    //        ),
+    //        cancellable = true
+    //)
+    //public void cobblemon$scrollParty(long window, double horizontal, double vertical, CallbackInfo ci) {
+    //    if (PartySendBinding.INSTANCE.getWasDown()) {
+    //        int i = (int) accumulatedScrollY;
+    //        if (i > 0) {
+    //            accumulatedScrollY -= i;
+    //            CobblemonClient.INSTANCE.getStorage().shiftSelected(false);
+    //            ci.cancel();
+    //            PartySendBinding.INSTANCE.actioned();
+    //            PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
+    //        } else if (i < 0) {
+    //            accumulatedScrollY -= i;
+    //            CobblemonClient.INSTANCE.getStorage().shiftSelected(true);
+    //            ci.cancel();
+    //            PartySendBinding.INSTANCE.actioned();
+    //            PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
+    //        }
+    //    }
+    //}
+//
+    //@Inject(
+    //    method = "onScroll",
+    //    at = @At(
+    //        value = "INVOKE",
+    //        target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"
+    //    ),
+    //    cancellable = true
+    //)
+    //public void cobblemon$doPokedexZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
+    //    PokedexUsageContext usageContext = CobblemonClient.INSTANCE.getPokedexUsageContext();
+    //    if (usageContext.getScanningGuiOpen()) {
+    //        usageContext.adjustZoom(vertical);
+    //        ci.cancel();
+    //    }
+    //}
 
     @WrapWithCondition(
             method = "turnPlayer",

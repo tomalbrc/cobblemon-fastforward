@@ -15,23 +15,12 @@ import com.cobblemon.mod.common.api.cooking.Seasonings
 import com.cobblemon.mod.common.block.entity.CampfireBlockEntity
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipe
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipeBase
-import net.minecraft.recipebook.ServerPlaceRecipe
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.entity.player.StackedContents
 import net.minecraft.world.entity.player.StackedItemContents
-import net.minecraft.world.inventory.AbstractContainerMenu
-import net.minecraft.world.inventory.ContainerData
-import net.minecraft.world.inventory.ContainerListener
-import net.minecraft.world.inventory.CraftingContainer
-import net.minecraft.world.inventory.RecipeBookMenu
-import net.minecraft.world.inventory.RecipeBookType
-import net.minecraft.world.inventory.ResultContainer
-import net.minecraft.world.inventory.SimpleContainerData
-import net.minecraft.world.inventory.Slot
+import net.minecraft.world.inventory.*
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.item.crafting.RecipeHolder
@@ -128,13 +117,14 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
             val seasoningSlots = CampfireBlockEntity.SEASONING_SLOTS
             val preservedSeasonings = seasoningSlots.map { container.getItem(it).copy() }
 
-            this.beginPlacingRecipe()
-            try {
-                val serverPlaceRecipe = ServerPlaceRecipe(this)
-                serverPlaceRecipe.recipeClicked(player, castedRecipe, placeAll)
-            } finally {
-                this.finishPlacingRecipe(castedRecipe)
-            }
+            // TODO: 1.21.4
+            //this.beginPlacingRecipe()
+            //try {
+            //    val serverPlaceRecipe = ServerPlaceRecipe(this)
+            //    serverPlaceRecipe.recipeClicked(player, castedRecipe, placeAll)
+            //} finally {
+            //    this.finishPlacingRecipe(castedRecipe)
+            //}
 
             seasoningSlots.forEachIndexed { index, slot ->
                 container.setItem(slot, preservedSeasonings[index])
@@ -142,6 +132,8 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
         } else {
             throw IllegalArgumentException("Unsupported recipe type: ${recipeValue::class.java.name}")
         }
+        // TODO: 1.21.4
+        return RecipeBookMenu.PostPlaceAction.NOTHING
     }
 
     override fun removed(player: Player) {
@@ -153,9 +145,11 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
         fun <T : CookingPotRecipeBase> fetchRecipe(
             recipeType: RecipeType<T>
         ): Optional<RecipeHolder<CookingPotRecipeBase>> {
-            val optional = level.recipeAccess().getRecipeFor(recipeType, craftInput, level)
-            @Suppress("UNCHECKED_CAST")
-            return optional.map { it as RecipeHolder<CookingPotRecipeBase> }
+            // TODO: 1.21.4
+            //val optional = level.recipeAccess().getRecipeFor(recipeType, craftInput, level)
+            //@Suppress("UNCHECKED_CAST")
+            //return optional.map { it as RecipeHolder<CookingPotRecipeBase> }
+            return Optional.empty()
         }
 
         val recipe = fetchRecipe(CobblemonRecipeTypes.COOKING_POT_COOKING)
@@ -186,7 +180,7 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
     }
 
     override fun fillCraftSlotsStackedContents(stackedItemContents: StackedItemContents) {
-        TODO("Not yet implemented")
+        this.container.fillStackedContents(stackedItemContents)
     }
 
     override fun getRecipeBookType(): RecipeBookType {

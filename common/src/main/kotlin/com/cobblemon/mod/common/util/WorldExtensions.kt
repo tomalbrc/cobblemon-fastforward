@@ -226,21 +226,21 @@ fun Level.canEntityStayAt(position: BlockPos, width: Int = 1, height: Int = 1, p
 }
 
 val Level.itemRegistry: Registry<Item>
-    get() = registryAccess().get(Registries.ITEM).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.ITEM)
 val Level.biomeRegistry: Registry<Biome>
-    get() = registryAccess().get(Registries.BIOME).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.BIOME)
 val Level.worldRegistry: Registry<Level>
-    get() = registryAccess().get(Registries.DIMENSION).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.DIMENSION)
 val Level.enchantmentRegistry: Registry<Enchantment>
-    get() = registryAccess().get(Registries.ENCHANTMENT).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
 val Level.activityRegistry: Registry<Activity>
-    get() = registryAccess().get(Registries.ACTIVITY).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.ACTIVITY)
 val Level.blockRegistry: Registry<Block>
-    get() = registryAccess().get(Registries.BLOCK).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.BLOCK)
 val Level.entityTypeRegistry: Registry<EntityType<*>>
-    get() = registryAccess().get(Registries.ENTITY_TYPE).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.ENTITY_TYPE)
 val Level.fluidRegistry: Registry<Fluid>
-    get() = registryAccess().get(Registries.FLUID).orElseThrow().value()
+    get() = registryAccess().lookupOrThrow(Registries.FLUID)
 
 fun Vec3.traceDownwards(
     world: Level,

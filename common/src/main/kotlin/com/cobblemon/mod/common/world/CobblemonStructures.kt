@@ -35,8 +35,8 @@ object CobblemonStructures {
     val taigaHousesPoolLocation = ResourceLocation.fromNamespaceAndPath("minecraft", "village/taiga/houses")
 
     fun registerJigsaws(server: MinecraftServer) {
-        val templatePoolRegistry = server.registryAccess().get(Registries.TEMPLATE_POOL).orElseThrow().value()
-        val processorListRegistry = server.registryAccess().get(Registries.PROCESSOR_LIST).orElseThrow().value()
+        val templatePoolRegistry = server.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL)
+        val processorListRegistry = server.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST)
 
         addPokecenters(templatePoolRegistry, processorListRegistry)
         //addLongPaths(templatePoolRegistry, processorListRegistry);

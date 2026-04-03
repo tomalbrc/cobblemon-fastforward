@@ -151,7 +151,7 @@ class EmptyPokeBallEntity : ThrowableItemProjectile, PosableEntity, WaterDragMod
                 }
             }
         }
-        dataTrackerEmitter.emit(data)
+        if (dataTrackerEmitter != null) dataTrackerEmitter.emit(data)
     }
 
     init {

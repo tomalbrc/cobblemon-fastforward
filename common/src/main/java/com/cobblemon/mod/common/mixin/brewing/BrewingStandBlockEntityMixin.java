@@ -17,6 +17,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,8 +54,8 @@ public class BrewingStandBlockEntityMixin {
 		}
 
 		itemStack.shrink(1);
-		if (itemStack.getItem().hasCraftingRemainingItem()) {
-			ItemStack itemStack2 = new ItemStack(itemStack.getItem().getCraftingRemainingItem());
+		if (!itemStack.getItem().getCraftingRemainder().isEmpty()) {
+			ItemStack itemStack2 = itemStack.getItem().getCraftingRemainder();
 			if (itemStack.isEmpty()) {
 				itemStack = itemStack2;
 			} else {
@@ -90,7 +91,7 @@ public class BrewingStandBlockEntityMixin {
 		}
 
 		BrewingStandInput input = new BrewingStandInput(ingredient, bottles);
-		RecipeManager recipeManager = level.getRecipeManager();
+		RecipeManager recipeManager = ((ServerLevel)level).recipeAccess();
 
 		Optional<RecipeHolder<BrewingStandRecipe>> recipeHolder =
 				recipeManager.getRecipeFor(CobblemonRecipeTypes.INSTANCE.getBREWING_STAND(), input, level);
@@ -105,9 +106,9 @@ public class BrewingStandBlockEntityMixin {
 		BrewingStandBlockEntity self = (BrewingStandBlockEntity) (Object) this;
 		Level level = self.getLevel();
 
-		if (level != null) {
+		if (level instanceof ServerLevel serverLevel) {
 
-			var rm = level.getRecipeManager();
+			var rm = serverLevel.recipeAccess();
 
 			//Input slot
 			if (slot == 3) {

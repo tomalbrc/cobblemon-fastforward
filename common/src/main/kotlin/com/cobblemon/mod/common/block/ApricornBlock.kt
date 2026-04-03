@@ -118,17 +118,17 @@ class ApricornBlock(settings: Properties, val apricorn: Apricorn) : HorizontalDi
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         levelReader: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
+        pos: BlockPos,
         direction: Direction,
         blockPos2: BlockPos,
         blockState2: BlockState,
         randomSource: RandomSource
     ): BlockState {
-        return if (direction == blockState2.getValue(FACING) && !blockState2.canSurvive(levelReader, blockPos2)) Blocks.AIR.defaultBlockState()
-            else super.updateShape(neighborState, levelReader, scheduledTickAccess, neighborPos, direction, blockPos2, blockState2, randomSource)
+        return if (direction == state.getValue(FACING) && !state.canSurvive(levelReader, pos)) Blocks.AIR.defaultBlockState()
+            else super.updateShape(state, levelReader, scheduledTickAccess, pos, direction, blockPos2, blockState2, randomSource)
     }
 
     override fun isValidBonemealTarget(world: LevelReader, pos: BlockPos, state: BlockState) = state.getValue(AGE) < MAX_AGE

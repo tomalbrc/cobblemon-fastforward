@@ -39,12 +39,11 @@ class StopAttackingIfTargetInvalidTaskConfig : SingleTaskConfig {
         behaviourConfigurationContext: BehaviourConfigurationContext
     ): BehaviorControl<in LivingEntity> {
         behaviourConfigurationContext.addMemories(CobblemonMemories.ATTACK_TARGET_DATA, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
-        return StopAttackingIfTargetInvalid.create<Mob>(
-            Predicate { target ->
-                val targetData = entity.brain.getMemory(CobblemonMemories.ATTACK_TARGET_DATA).orElse(null) ?: return@Predicate false
-                mainThreadRuntime.withQueryValue("entity", target.asMostSpecificMoLangValue())
-                return@Predicate !mainThreadRuntime.resolveBoolean(targetData.shouldContinue)
-            }
-        ).wrapped()
+        return StopAttackingIfTargetInvalid.create<Mob> { level, target ->
+            val targetData = entity.brain.getMemory(CobblemonMemories.ATTACK_TARGET_DATA).orElse(null) ?: return@create false
+            mainThreadRuntime.withQueryValue("entity", target.asMostSpecificMoLangValue())
+            return@create !mainThreadRuntime.resolveBoolean(targetData.shouldContinue)
+        }
+        .wrapped()
     }
 }

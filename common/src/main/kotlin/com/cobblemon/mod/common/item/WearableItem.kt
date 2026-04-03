@@ -12,7 +12,7 @@ import com.cobblemon.mod.common.util.cobblemonResource
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.EquipmentSlot
 
-class WearableItem(val name: String): CobblemonItem(Properties().equippable(EquipmentSlot.HEAD)) {
+class WearableItem(val name: String, properties: Properties): CobblemonItem(properties.equippable(EquipmentSlot.HEAD)) {
     companion object {
         const val MODEL_PATH = "item/wearable"
     }

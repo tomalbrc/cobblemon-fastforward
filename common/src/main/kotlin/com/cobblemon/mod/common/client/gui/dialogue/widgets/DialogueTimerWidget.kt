@@ -41,7 +41,8 @@ class DialogueTimerWidget(
             return
         }
 
-        context.setColor(1F, 1F, 1F, 1F)
+        // TODO: 1.21.4
+        //context.setColor(1F, 1F, 1F, 1F)
         blitk(
             texture = timerResource,
             matrixStack = context.pose(),

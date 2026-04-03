@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.entity.PosableEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.resources.PlayerSkin;
@@ -33,7 +34,7 @@ import java.util.Map;
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
 
-    @Shadow private Map<PlayerSkin.Model, EntityRenderer<? extends Player>> playerRenderers;
+    @Shadow private Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> playerRenderers;
 
     @Inject(
         method = "onResourceManagerReload",
@@ -62,7 +63,7 @@ public class EntityRenderDispatcherMixin {
                 state.getLocatorStates().forEach((locator, matrix) -> {
                     poseStack.pushPose();
                     Vec3 pos = matrix.getOrigin().subtract(entity.position());
-                    LevelRenderer.renderLineBox(
+                    ShapeRenderer.renderLineBox(
                         poseStack,
                         buffer,
                         AABB.ofSize(pos, 0.25, 0.25, 0.25),

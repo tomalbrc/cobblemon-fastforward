@@ -72,13 +72,13 @@ class DisplayCaseBlock(settings: Properties) : BaseEntityBlock(settings) {
     }
 
     override fun updateShape(
-        neighborState: BlockState,
+        state: BlockState,
         levelReader: LevelReader,
         scheduledTickAccess: ScheduledTickAccess,
-        neighborPos: BlockPos,
-        direction: Direction,
         pos: BlockPos,
-        state: BlockState,
+        direction: Direction,
+        neighborPos: BlockPos,
+        neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
         return if (direction == state.getValue(FACING) && !state.canSurvive(levelReader, pos)) Blocks.AIR.defaultBlockState()

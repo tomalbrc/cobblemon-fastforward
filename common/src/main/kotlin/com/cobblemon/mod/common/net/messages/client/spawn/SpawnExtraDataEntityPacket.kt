@@ -33,6 +33,7 @@ abstract class SpawnExtraDataEntityPacket<T: NetworkPacket<T>, E : Entity>(var v
     abstract fun checkType(entity: Entity): Boolean
 
     fun spawnAndApply(client: Minecraft) {
+
         val player = client.player ?: return
         val world = player.level() as? ClientLevel ?: return
         // This is a copy pasta of ClientPlayNetworkHandler#onEntitySpawn
@@ -41,7 +42,7 @@ abstract class SpawnExtraDataEntityPacket<T: NetworkPacket<T>, E : Entity>(var v
         PacketUtils.ensureRunningOnSameThread(this.vanillaSpawnPacket, player.connection, client)
         val entityType = this.vanillaSpawnPacket.type
         // TODO: 1.21.4
-        val entity = entityType.create(world as ServerLevel, EntitySpawnReason.TRIGGERED) ?: return
+        val entity = entityType.create(world, EntitySpawnReason.LOAD) ?: return
         entity.recreateFromPacket(this.vanillaSpawnPacket)
         entity.deltaMovement = Vec3(
             this.vanillaSpawnPacket.xa,

@@ -28,7 +28,8 @@ public class RecipeBookTabButtonMixin {
         boolean visible = false;
         if (list != null) {
             for (RecipeCollection recipeCollection : list) {
-                if (recipeCollection.hasKnownRecipes() && recipeCollection.hasFitting()) {
+                // TODO: 1.21.4
+                if (recipeCollection.hasCraftable()/* && recipeCollection.hasFitting()*/) {
                     visible = true;
                     break;
                 }

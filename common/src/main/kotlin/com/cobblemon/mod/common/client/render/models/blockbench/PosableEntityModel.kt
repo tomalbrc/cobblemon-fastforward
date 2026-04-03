@@ -9,16 +9,18 @@
 package com.cobblemon.mod.common.client.render.models.blockbench
 
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext
-import com.cobblemon.mod.common.entity.PosableEntity
+import com.cobblemon.mod.common.client.render.pokemon.PokemonRenderer
+import com.cobblemon.mod.common.client.render.state.PosableEntityRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.renderer.RenderType
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.model.EntityModel
+import net.minecraft.client.model.geom.ModelPart
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.resources.ResourceLocation
 
 /**
  * A wrapping around a [PosableModel] that presents as an [EntityModel]. This is used to continue using
@@ -28,9 +30,8 @@ import net.minecraft.resources.ResourceLocation
  * @author Hiroku
  * @since January 5th, 2024
  */
-abstract class PosableEntityModel<T : Entity>(
-    renderTypeFunc: (ResourceLocation) -> RenderType = RenderType::entityCutout
-) : EntityModel<T>(renderTypeFunc) {
+abstract class PosableEntityModel<T : LivingEntityRenderState>(modelPart: ModelPart) : EntityModel<T>(modelPart, RenderType::itemEntityTranslucentCull) {    // TODO: 1.21.4
+
     val context: RenderContext = RenderContext().also {
         it.put(RenderContext.RENDER_STATE, RenderContext.RenderState.WORLD)
     }
@@ -68,17 +69,14 @@ abstract class PosableEntityModel<T : Entity>(
 
     // Called by LivingEntityRenderer's render method before calling model.render (which is this.render in this case)
     override fun setupAnim(
-        entity: T,
-        limbSwing: Float,
-        limbSwingAmount: Float,
-        ageInTicks: Float,
-        headYaw: Float,
-        headPitch: Float
+        entity: T
     ) {
-        setupEntityTypeContext(entity)
-        if (entity is PosableEntity) {
-            val ticks = getTicksForAnimation(entity, limbSwing, limbSwingAmount, ageInTicks, headYaw, headPitch)
-            posableModel.applyAnimations(entity, entity.delegate as PosableState, limbSwing, limbSwingAmount, ticks, headYaw, headPitch)
+        if (entity is PokemonRenderer.PokemonRenderState) {
+            setupEntityTypeContext(entity)
+            //if (entity is PosableEntity) {
+                val ticks = getTicksForAnimation(entity, 0F, 0F, entity.ageInTicks, entity.entity.yHeadRot, entity.entity.xRot)
+                posableModel.applyAnimations(entity.entity, entity.delegate as PosableState, 0f, 0f, entity.ageInTicks, entity.entity.yHeadRot, entity.entity.xRot)
+            //}
         }
     }
 
@@ -88,7 +86,7 @@ abstract class PosableEntityModel<T : Entity>(
      * and we want to prevent stuttering / re-render it for a specific moment.
      */
     open fun getTicksForAnimation(
-        entity: T,
+        renderState: T,
         limbSwing: Float,
         limbSwingAmount: Float,
         ageInTicks: Float,
@@ -96,12 +94,10 @@ abstract class PosableEntityModel<T : Entity>(
         headPitch: Float
     ): Float = ageInTicks
 
-    open fun setupEntityTypeContext(entity: Entity?) {
-        entity?.let {
-            context.put(RenderContext.ENTITY, entity)
-            if (it is PosableEntity) {
-                context.put(RenderContext.POSABLE_STATE, it.delegate as PosableState)
-            }
+    open fun setupEntityTypeContext(renderState: PosableEntityRenderState?) {
+        renderState?.let {
+            context.put(RenderContext.ENTITY, it.entity())
+            context.put(RenderContext.POSABLE_STATE, it.delegate() as PosableState)
         }
     }
 }

@@ -12,24 +12,35 @@ import com.cobblemon.mod.common.util.ShaderRegistryData
 import com.cobblemon.mod.common.util.cobblemonResource
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import net.minecraft.client.renderer.CompiledShaderProgram
+import net.minecraft.client.renderer.ShaderDefines
+import net.minecraft.client.renderer.ShaderProgram
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.ResourceProvider
 import java.util.function.Consumer
 
 object CobblemonShaders {
     val SHADERS_TO_REGISTER = mutableListOf<Pair<(ResourceProvider) -> ShaderRegistryData, Consumer<CompiledShaderProgram>>>()
-    lateinit var PARTICLE_BLEND: CompiledShaderProgram
-    // This is Material.ALPHA. Weird internal name for "alphatest" shader.
-    lateinit var PARTICLE_CUTOUT: CompiledShaderProgram
+
+    val PARTICLE_BLEND = ShaderProgram(
+        ResourceLocation.fromNamespaceAndPath("cobblemon", "particle_add"),
+        DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
+        ShaderDefines.EMPTY
+    )
+
+    val PARTICLE_CUTOUT = ShaderProgram(
+        ResourceLocation.fromNamespaceAndPath("cobblemon", "particle_cutout"),
+        DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
+        ShaderDefines.EMPTY
+    )
 
     private fun registerShader(shader: (ResourceProvider) -> ShaderRegistryData, callback: Consumer<CompiledShaderProgram>){
         SHADERS_TO_REGISTER.add(Pair(shader, callback))
     }
+
     fun init(){
         registerShader({rm: ResourceProvider -> ShaderRegistryData(rm, cobblemonResource("particle_add"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) }) {
-            PARTICLE_BLEND = it
         }
         registerShader({rm: ResourceProvider -> ShaderRegistryData(rm, cobblemonResource("particle_cutout"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP) }) {
-            PARTICLE_CUTOUT = it
         }
     }
 }

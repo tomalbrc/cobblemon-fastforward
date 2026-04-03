@@ -229,7 +229,7 @@ fun Collection<ObtainableItem>.findMatchingEntry(registryAccess: RegistryAccess,
  * @param entityType A literal entity ID or an entity tag.
  */
 fun resolveEntityTypes(registryAccess: RegistryAccess, entityType: String): Set<EntityType<*>> {
-    val registry = registryAccess.get(Registries.ENTITY_TYPE).getOrNull()?.value() ?: return emptySet()
+    val registry = registryAccess.lookupOrThrow(Registries.ENTITY_TYPE) ?: return emptySet()
     val types = mutableSetOf<EntityType<*>>()
 
     if (entityType.startsWith("#")) {

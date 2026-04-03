@@ -56,14 +56,14 @@ class ConfigVariableList(
         this.x = listX
         this.y = listY
         correctSize()
-        setRenderHeader(false, 0)
+        headerHeight = 0
         parent.dto.registeredVariables.sortedBy { it.category.string }.forEach { variable ->
             val value = parent.dto.variables[variable.variableName] ?: variable.defaultValue
             addEntry(ConfigVariable(variable, value, this))
         }
     }
 
-    override fun getScrollbarPosition() = x + width - 3
+    override fun scrollBarX(): Int = x + width - 3
 
     public override fun addEntry(entry: ConfigVariable) = super.addEntry(entry)
     public override fun removeEntry(entry: ConfigVariable) = super.removeEntry(entry)
@@ -88,19 +88,19 @@ class ConfigVariableList(
     override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, deltaX: Double, deltaY: Double): Boolean {
         if (scrolling) {
             if (mouseY < this.listY) {
-                scrollAmount = 0.0
+                setScrollAmount(0.0)
             } else if (mouseY > bottom) {
-                scrollAmount = maxScroll.toDouble()
+                setScrollAmount(maxScrollAmount().toDouble())
             } else {
-                scrollAmount += deltaY
+                setScrollAmount(scrollAmount() + deltaY)
             }
         }
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY)
     }
 
     private fun updateScrollingState(mouseX: Double, mouseY: Double) {
-        scrolling = mouseX >= this.scrollbarPosition.toDouble()
-                && mouseX < (this.scrollbarPosition + 3).toDouble()
+        scrolling = mouseX >= this.scrollBarX().toDouble()
+                && mouseX < (this.scrollBarX() + 3).toDouble()
                 && mouseY >= listY
                 && mouseY < bottom
     }

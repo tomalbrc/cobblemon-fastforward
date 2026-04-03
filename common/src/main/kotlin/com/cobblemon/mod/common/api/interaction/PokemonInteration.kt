@@ -94,7 +94,7 @@ class DropItemEffect(val item: ResourceLocation, val amount: IntRange?) : Intera
         pokemon: PokemonEntity,
         player: ServerPlayer
     ) {
-        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(item) ?: throw IllegalArgumentException(
+        val item = player.registryAccess().lookupOrThrow(Registries.ITEM).getValue(item) ?: throw IllegalArgumentException(
             "Cannot load item with id: $item"
         )
         val stack = ItemStack(item)
@@ -118,7 +118,7 @@ class GiveItemEffect(val item: ResourceLocation, val amount: IntRange?) : Intera
         pokemon: PokemonEntity,
         player: ServerPlayer
     ) {
-        val item = player.registryAccess().get(Registries.ITEM).orElseThrow().value().getValue(item) ?: throw IllegalArgumentException(
+        val item = player.registryAccess().lookupOrThrow(Registries.ITEM).getValue(item) ?: throw IllegalArgumentException(
             "Cannot load item with id: $item"
         )
         val stack = ItemStack(item)

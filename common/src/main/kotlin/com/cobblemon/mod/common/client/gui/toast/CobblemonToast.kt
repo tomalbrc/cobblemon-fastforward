@@ -46,12 +46,13 @@ class CobblemonToast(
 
     // TODO: 1.21.4
     override fun getWantedVisibility(): Toast.Visibility? {
-        TODO("Not yet implemented")
+        //TODO("Not yet implemented")
+        return Toast.Visibility.SHOW
     }
 
     // TODO: 1.21.4
     override fun update(toastManager: ToastManager, l: Long) {
-        TODO("Not yet implemented")
+        //TODO("Not yet implemented")
     }
 
     override fun render(context: GuiGraphics, font: Font, startTime: Long) {

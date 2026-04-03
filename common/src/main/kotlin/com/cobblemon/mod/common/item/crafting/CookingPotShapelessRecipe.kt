@@ -27,62 +27,58 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.tags.TagKey
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 
+// TODO: 1.21.4
+// everything
 class CookingPotShapelessRecipe(
     override val groupName: String,
     override val category: CookingPotBookCategory,
     override val result: ItemStack,
-    private val ingredients: NonNullList<Ingredient>,
+    //private val ingredients: NonNullList<Ingredient>,
     override val seasoningTag: TagKey<Item>,
     override val seasoningProcessors: List<SeasoningProcessor>
 ) : Recipe<CraftingInput>, CookingPotRecipeBase {
     override fun getType(): RecipeType<CookingPotShapelessRecipe> = CobblemonRecipeTypes.COOKING_POT_SHAPELESS
+    // TODO: 1.21.4
+    override fun placementInfo(): PlacementInfo {
+        return PlacementInfo.NOT_PLACEABLE
+    //TODO("Not yet implemented")
+    }
+    // TODO: 1.21.4
+    override fun recipeBookCategory(): RecipeBookCategory {
+        return RecipeBookCategories.CAMPFIRE
+        //TODO("Not yet implemented")
+    }
+
     override fun getSerializer() = CobblemonRecipeSerializers.COOKING_POT_SHAPELESS
-    override fun getIngredients() = ingredients
-    override fun canCraftInDimensions(width: Int, height: Int) = width * height >= ingredients.size
+    // TODO: 1.21.4
+    //override fun getIngredients() = ingredients
+    //override fun canCraftInDimensions(width: Int, height: Int) = width * height >= ingredients.size
 
     override fun matches(input: CraftingInput, level: Level): Boolean {
-        val remaining = ingredients.toMutableList()
+        //val remaining = ingredients.toMutableList()
+//
+        //for (item in input.items()) {
+        //    if (item.isEmpty) continue
+//
+        //    val matchIndex = remaining.indexOfFirst { it.test(item) }
+        //    if (matchIndex != -1) {
+        //        remaining.removeAt(matchIndex)
+        //    } else {
+        //        return false
+        //    }
+        //}
 
-        for (item in input.items()) {
-            if (item.isEmpty) continue
-
-            val matchIndex = remaining.indexOfFirst { it.test(item) }
-            if (matchIndex != -1) {
-                remaining.removeAt(matchIndex)
-            } else {
-                return false
-            }
-        }
-
-        return remaining.isEmpty()
+        return false// remaining.isEmpty()
     }
 
     class Serializer : RecipeSerializer<CookingPotShapelessRecipe> {
         companion object {
-            private val CODEC: MapCodec<CookingPotShapelessRecipe> = RecordCodecBuilder.mapCodec { instance ->
-                instance.group(
-                    Codec.STRING.optionalFieldOf("group", "").forGetter { it.group() },
-                    CookingPotBookCategory.CODEC.fieldOf("category").orElse(CookingPotBookCategory.MISC).forGetter { it.category },
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter { it.result },
-                    Ingredient.NON_AIR_HOLDER_SET_CODEC.listOf().fieldOf("ingredients").flatXmap({ list ->
-                        val ingredients = list.toTypedArray()
-                        when {
-                            ingredients.isEmpty() -> DataResult.error { "No ingredients for shapeless recipe" }
-                            ingredients.size > 9 -> DataResult.error { "Too many ingredients for shapeless recipe" }
-                            else -> DataResult.success(NonNullList.of(ingredients, *ingredients))
-                        }
-                    }, { DataResult.success(it) }).forGetter { it.ingredients },
-                    TagKey.codec(Registries.ITEM).fieldOf("seasoningTag").orElse(CobblemonItemTags.EMPTY).forGetter { recipe -> recipe.seasoningTag },
-                    createByStringCodec<SeasoningProcessor>(
-                        { SeasoningProcessor.processors[it] },
-                        { it.type },
-                        { "Unknown seasoning processor: $it" }
-                    ).listOf().fieldOf("seasoningProcessors").forGetter { recipe -> recipe.seasoningProcessors }
-                ).apply(instance, ::CookingPotShapelessRecipe)
-            }
+
+
 
             val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, CookingPotShapelessRecipe> =
                 StreamCodec.of(::toNetwork, ::fromNetwork)
@@ -92,24 +88,25 @@ class CookingPotShapelessRecipe(
                 val category = buffer.readEnum(CookingPotBookCategory::class.java)
                 val seasoningTag = TagKey.create(Registries.ITEM, buffer.readIdentifier())
                 val size = buffer.readVarInt()
-                val ingredients = NonNullList.withSize(size, Ingredient.EMPTY)
-                ingredients.replaceAll { Ingredient.CONTENTS_STREAM_CODEC.decode(buffer) }
+                //val ingredients = NonNullList.withSize(size, Ingredient.EMPTY)
+                //ingredients.replaceAll { Ingredient.CONTENTS_STREAM_CODEC.decode(buffer) }
                 val result = ItemStack.STREAM_CODEC.decode(buffer)
                 val seasoningProcessors = buffer.readList {
                     val type = buffer.readString()
                     SeasoningProcessor.processors[type] ?: error("Unknown seasoning processor: $type")
                 }
-                return CookingPotShapelessRecipe(group, category, result, ingredients, seasoningTag, seasoningProcessors)
+                return CookingPotShapelessRecipe("null", CookingPotBookCategory.MISC, ItemStack.EMPTY,
+                    CobblemonItemTags.DEEP_SEAS, listOf())
             }
 
             private fun toNetwork(buffer: RegistryFriendlyByteBuf, recipe: CookingPotShapelessRecipe) {
-                buffer.writeUtf(recipe.group)
+                //buffer.writeUtf(recipe.group)
                 buffer.writeEnum(recipe.category)
                 buffer.writeIdentifier(recipe.seasoningTag.location)
-                buffer.writeVarInt(recipe.ingredients.size)
-                recipe.ingredients.forEach { ingredient ->
-                    Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient)
-                }
+                //buffer.writeVarInt(recipe.ingredients.size)
+                //recipe.ingredients.forEach { ingredient ->
+                //    Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, ingredient)
+                //}
                 ItemStack.STREAM_CODEC.encode(buffer, recipe.result)
                 buffer.writeCollection(recipe.seasoningProcessors) { _, it ->
                     buffer.writeString(it.type)
@@ -117,7 +114,8 @@ class CookingPotShapelessRecipe(
             }
         }
 
-        override fun codec() = CODEC
+        override fun codec() = MapCodec.unit { CookingPotShapelessRecipe("null", CookingPotBookCategory.MISC, Items.PAPER.defaultInstance,
+            CobblemonItemTags.DEEP_SEAS, listOf()) }
         override fun streamCodec() = STREAM_CODEC
     }
 }

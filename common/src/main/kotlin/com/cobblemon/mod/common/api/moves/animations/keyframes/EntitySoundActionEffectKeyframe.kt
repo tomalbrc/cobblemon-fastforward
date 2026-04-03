@@ -41,7 +41,7 @@ class EntitySoundActionEffectKeyframe : ConditionalActionEffectKeyframe(), Entit
         }?.asIdentifierDefaultingNamespace() ?: return skip()
 
         entities.forEach { entity ->
-            val soundEvent = entity.level().registryAccess().get(Registries.SOUND_EVENT).orElseThrow().value().getValue(soundIdentifier) ?: return skip()
+            val soundEvent = entity.level().registryAccess().lookupOrThrow(Registries.SOUND_EVENT).getValue(soundIdentifier) ?: return skip()
             entity.playSound(soundEvent, 1f, 1f)
         }
 
