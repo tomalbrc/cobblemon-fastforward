@@ -4,9 +4,7 @@
   "cookingtime": 200,
   "experience": 0.1,
   "ingredient": [
-    {
-      "tag": "cobblemon:plaques"
-    }
+    "#cobblemon:plaques"
   ],
   "result": {
     "id": "minecraft:iron_nugget"
