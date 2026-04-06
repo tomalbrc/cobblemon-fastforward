@@ -93,7 +93,7 @@ abstract class RootBlock(settings: Properties) : Block(settings), BonemealableBl
         randomSource: RandomSource
     ): BlockState {
         return if (direction == Direction.UP && !this.canSurvive(neighborState, levelReader, neighborPos)) Blocks.AIR.defaultBlockState()
-        else super.updateShape(neighborState, levelReader, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
+        else super.updateShape(state, levelReader, scheduledTickAccess, pos, direction, neighborPos, neighborState, randomSource)
     }
 
     override fun isValidBonemealTarget(world: LevelReader, pos: BlockPos, state: BlockState) = this.canSpread(world, pos, state)

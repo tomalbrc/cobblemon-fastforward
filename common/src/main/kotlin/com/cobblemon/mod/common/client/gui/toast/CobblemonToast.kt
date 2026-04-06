@@ -11,17 +11,18 @@ package com.cobblemon.mod.common.client.gui.toast
 import com.cobblemon.mod.common.net.messages.client.toast.ToastPacket
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.toasts.Toast
-import net.minecraft.world.item.ItemStack
+import net.minecraft.client.gui.components.toasts.ToastManager
+import net.minecraft.client.renderer.RenderType
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.util.FormattedCharSequence
 import net.minecraft.util.Mth
+import net.minecraft.world.item.ItemStack
 import java.util.*
 import kotlin.math.min
-import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.components.toasts.ToastManager
-import net.minecraft.util.FormattedCharSequence
 
 @Environment(EnvType.CLIENT)
 class CobblemonToast(
@@ -34,7 +35,15 @@ class CobblemonToast(
     var progressColor: Int
 ) : Toast {
 
-    constructor(packet: ToastPacket) : this(packet.uuid, packet.icon, packet.title, packet.description, packet.frameTexture, packet.progress, packet.progressColor)
+    constructor(packet: ToastPacket) : this(
+        packet.uuid,
+        packet.icon,
+        packet.title,
+        packet.description,
+        packet.frameTexture,
+        packet.progress,
+        packet.progressColor
+    )
 
     private var lastProgress = 0F
     private var lastTime = 0L
@@ -44,22 +53,25 @@ class CobblemonToast(
         return font.split(this.description, maxWidth)
     }
 
-    // TODO: 1.21.4
-    override fun getWantedVisibility(): Toast.Visibility? {
-        //TODO("Not yet implemented")
-        return Toast.Visibility.SHOW
+    override fun getWantedVisibility(): Toast.Visibility {
+        return nextVisibility
     }
 
     // TODO: 1.21.4
     override fun update(toastManager: ToastManager, l: Long) {
-        //TODO("Not yet implemented")
+
     }
 
     override fun render(context: GuiGraphics, font: Font, startTime: Long) {
         val maxWidth = 125
 
-        // TODO: 1.21.4
-        //context.blitSprite(this.frameTexture, 0, 0, this.width(), this.height() + (getLines(font, maxWidth).size - 1) * 10)
+        context.blitSprite(
+            RenderType::guiTextured, this.frameTexture,
+            0,
+            0,
+            this.width(),
+            this.height() + (getLines(font, maxWidth).size - 1) * 10
+        )
 
         context.drawString(font, this.title, 30, 7, this.title.style.color?.value ?: -1, false)
         context.drawWordWrap(font, this.description, 30, 18, maxWidth, this.description.style.color?.value ?: -1)

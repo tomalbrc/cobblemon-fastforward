@@ -27,23 +27,18 @@ class BrewingStandRecipe(
     val result: ItemStack
 ) : Recipe<BrewingStandInput> {
 
-    var placementInfo: PlacementInfo = PlacementInfo.create(listOf(input, bottle))
-
     override fun getType() = CobblemonRecipeTypes.BREWING_STAND
 
     override fun placementInfo(): PlacementInfo {
-        return this.placementInfo
+        return PlacementInfo.create(listOf(input, bottle))
     }
 
     override fun recipeBookCategory(): RecipeBookCategory {
         return RecipeBookCategory()
     }
 
-    // TODO: 1.21.4
-    //override fun canCraftInDimensions(width: Int, height: Int) = true
     override fun getSerializer() = CobblemonRecipeSerializers.BREWING_STAND
     override fun assemble(input: BrewingStandInput, registries: HolderLookup.Provider): ItemStack? = result.copy()
-    //override fun getResultItem(registries: HolderLookup.Provider): ItemStack? = result.copy()
 
     override fun matches(input: BrewingStandInput, level: Level): Boolean {
         val ingredientMatches = this.input.test(input.getIngredient())
@@ -55,16 +50,17 @@ class BrewingStandRecipe(
     }
 
     companion object {
-        fun isBottle(itemStack: ItemStack, recipeManager: RecipeManager): Boolean {
+        fun isBottle(itemStack: ItemStack, recipeManager: RecipeAccess): Boolean {
             // TODO: 1.21.4
             //val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
             //return recipes.any { recipe ->
             //    recipe.value.bottle.test(itemStack)
             //}
+            
             return false
         }
 
-        fun isInput(itemStack: ItemStack, recipeManager: RecipeManager): Boolean {
+        fun isInput(itemStack: ItemStack, recipeManager: RecipeAccess): Boolean {
             // TODO: 1.21.4
             //val recipes = recipeManager.getAllRecipesFor(CobblemonRecipeTypes.BREWING_STAND)
             //return recipes.any { recipe ->

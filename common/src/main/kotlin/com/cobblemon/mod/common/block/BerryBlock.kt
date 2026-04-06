@@ -9,7 +9,6 @@
 package com.cobblemon.mod.common.block
 
 //import dev.lambdaurora.lambdynlights.util.SodiumDynamicLightHandler.pos
-import com.cobblemon.mod.common.CobblemonBlockEntities
 import com.cobblemon.mod.common.CobblemonSounds
 import com.cobblemon.mod.common.api.berry.Berries
 import com.cobblemon.mod.common.api.berry.Berry
@@ -38,7 +37,6 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.ShovelItem
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.*
@@ -242,7 +240,7 @@ class BerryBlock(private val berryIdentifier: ResourceLocation, settings: Proper
         neighborState: BlockState,
         randomSource: RandomSource
     ): BlockState {
-        return if (state.canSurvive(world, pos)) super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource) else Blocks.AIR.defaultBlockState()
+        return if (state.canSurvive(world, pos)) super.updateShape(state, world, scheduledTickAccess, pos, direction, neighborPos, neighborState, randomSource) else Blocks.AIR.defaultBlockState()
     }
 
     override fun setPlacedBy(world: Level, pos: BlockPos, state: BlockState, placer: LivingEntity?, itemStack: ItemStack) {

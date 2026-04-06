@@ -55,7 +55,6 @@ public abstract class LecternBlockMixin {
                     world.playSound(null, blockPos, CobblemonSounds.POKEDEX_CLOSE, SoundSource.BLOCKS, 0.5F, 1.25F);
                     cir.setReturnValue(InteractionResult.SUCCESS);
                 } else {
-                    // TODO: 1.21.4
                     cir.setReturnValue(itemStack.isEmpty() && interactionHand == InteractionHand.MAIN_HAND ? InteractionResult.CONSUME : InteractionResult.PASS);
                 }
             }

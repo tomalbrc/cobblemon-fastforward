@@ -13,29 +13,27 @@ import com.cobblemon.mod.common.api.pokeball.PokeBalls
 import com.cobblemon.mod.common.entity.fishing.PokeRodFishingBobberEntity
 import com.cobblemon.mod.common.item.interactive.PokerodItem
 import com.cobblemon.mod.common.util.cobblemonResource
-import java.awt.Color
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.blaze3d.vertex.VertexConsumer
+import com.mojang.math.Axis
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.texture.OverlayTexture
-import net.minecraft.client.renderer.RenderType
-import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.renderer.MultiBufferSource
+import net.minecraft.client.renderer.RenderType
 import net.minecraft.client.renderer.entity.EntityRenderer
 import net.minecraft.client.renderer.entity.EntityRendererProvider
-import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.world.item.ItemStack
+import net.minecraft.client.renderer.entity.state.EntityRenderState
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.Mth
-import com.mojang.math.Axis
-import net.minecraft.client.renderer.entity.state.EntityRenderState
-import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.HumanoidArm
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemDisplayContext
+import net.minecraft.world.item.ItemStack
 import org.joml.Quaternionf
-import kotlin.text.get
+import java.awt.Color
 
 @Environment(value = EnvType.CLIENT)
 class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : EntityRenderer<PokeRodFishingBobberEntity, PokeBobberEntityRenderer.PokeRodFishingBobberRenderState>(context) {
@@ -319,14 +317,8 @@ class PokeBobberEntityRenderer(context: EntityRendererProvider.Context?) : Entit
             // Apply the lowering adjustment
             startY -= additionalLowering
 
-
             // Add the vertex for the start of this segment
             vertexBuffer.addVertex(matrixEntry.pose(), startX, startY, startZ).setColor(colorObj.red, colorObj.green, colorObj.blue, 255).setNormal(matrixEntry, deltaXSegment, deltaYSegment, deltaZSegment)
         }
     }
-    // TODO: 1.21.4
-    fun getTextureLocation(entity: PokeRodFishingBobberEntity): ResourceLocation {
-        return cobblemonResource("textures/item/fishing/bobber_hook.png")
-    }
-
 }

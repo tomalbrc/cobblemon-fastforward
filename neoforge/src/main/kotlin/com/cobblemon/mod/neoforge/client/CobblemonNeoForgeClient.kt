@@ -14,12 +14,16 @@ import com.cobblemon.mod.common.CobblemonItems
 import com.cobblemon.mod.common.api.pokeball.PokeBalls
 import com.cobblemon.mod.common.client.CobblemonClient
 import com.cobblemon.mod.common.client.CobblemonClient.pokedexUsageContext
+import com.cobblemon.mod.common.client.CobblemonClient.reloadCodedAssets
 import com.cobblemon.mod.common.client.gui.config.CobblemonConfigScreen
 import com.cobblemon.mod.common.client.keybind.CobblemonKeyBinds
 import com.cobblemon.mod.common.client.pokedex.PokedexType
+import com.cobblemon.mod.common.client.render.atlas.CobblemonAtlases
+import com.cobblemon.mod.common.client.render.shader.CobblemonShaders
 import com.cobblemon.mod.common.item.PokedexItem
 import com.cobblemon.mod.common.particle.CobblemonParticles
 import com.cobblemon.mod.common.particle.SnowstormParticleType
+import com.cobblemon.mod.common.util.cobblemonResource
 import com.cobblemon.mod.common.util.isUsingPokedex
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
@@ -55,6 +59,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers
 import net.neoforged.neoforge.common.NeoForge
 import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
+import java.util.concurrent.CompletableFuture
 import java.util.function.Supplier
 
 object CobblemonNeoForgeClient : CobblemonClientImplementation {
@@ -65,7 +70,7 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
             addListener(::onKeyMappingRegister)
             addListener(::onRegisterParticleProviders)
             addListener(::register3dModels)
-            //addListener(::onRegisterReloadListener)        // TODO: 1.21.4
+            addListener(::onRegisterReloadListener)
             addListener(::onShaderRegistration)
         }
         with(NeoForge.EVENT_BUS) {
@@ -78,7 +83,6 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
     private fun onClientSetup(event: FMLClientSetupEvent) {
         event.enqueueWork {
             CobblemonClient.initialize(this)
-            //CobblemonModelPredicateRegistry.registerPredicates()
         }
         NeoForgeClientPlatformEventHandler.register()
 
@@ -88,37 +92,22 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
         })
     }
 
-    //private fun onRegisterReloadListener(event: RegisterClientReloadListenersEvent) {
-    //    event.registerReloadListener { synchronizer, manager, prepareProfiler, applyProfiler, prepareExecutor, applyExecutor ->
-    //        val atlasFutures = mutableListOf<CompletableFuture<Void>>()
-    //        CobblemonAtlases.atlases.forEach {
-    //            atlasFutures.add(
-    //                it.reload(
-    //                    synchronizer,
-    //                    manager,
-    //                    prepareProfiler,
-    //                    applyProfiler,
-    //                    prepareExecutor,
-    //                    applyExecutor
-    //                )
-    //            )
-    //        }
-    //        val result = CompletableFuture.allOf(*atlasFutures.toTypedArray()).thenRun {
-    //            reloadCodedAssets(manager)
-    //        }
-    //        result
-    //    }
-
-    //}
+    private fun onRegisterReloadListener(event: AddClientReloadListenersEvent) {
+        event.addListener(cobblemonResource("")) { preparationBarrier, resourceManager, executor, executor2 ->
+            val atlasFutures = mutableListOf<CompletableFuture<Void>>()
+            CobblemonAtlases.atlases.forEach {
+                atlasFutures.add(it.reload(preparationBarrier, resourceManager, executor, executor2))
+            }
+            val result = CompletableFuture.allOf(*atlasFutures.toTypedArray()).thenRun {
+                reloadCodedAssets(resourceManager)
+            }
+            result
+        }
+    }
 
     private fun onShaderRegistration(event: RegisterShadersEvent) {
-        // TODO: 1.21.4
-        //event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_add"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
-        //    CobblemonShaders.PARTICLE_BLEND = it
-        //}
-        //event.registerShader(ShaderInstance(event.resourceProvider, cobblemonResource("particle_cutout"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)) {
-        //    CobblemonShaders.PARTICLE_CUTOUT = it
-        //}
+        event.registerShader(CobblemonShaders.PARTICLE_BLEND)
+        event.registerShader(CobblemonShaders.PARTICLE_CUTOUT)
     }
 
     override fun registerLayer(modelLayer: ModelLayerLocation, supplier: Supplier<LayerDefinition>) {

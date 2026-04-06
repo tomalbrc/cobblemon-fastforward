@@ -9,6 +9,8 @@
 package com.cobblemon.mod.common.mixin.client;
 
 import com.cobblemon.mod.common.client.render.entity.MountedLivingEntityRenderer;
+import com.cobblemon.mod.common.client.render.state.PokemonRenderState;
+import com.cobblemon.mod.common.client.render.state.RenderStateKeys;
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
@@ -23,18 +25,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntityRenderer.class)
 public class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>> {
 
+    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("RETURN"))
+    private void cobblemon$addCustomData(T livingEntity, S livingEntityRenderState, float f, CallbackInfo ci) {
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getVEHICLE(), livingEntity.getVehicle());
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getUUID(), livingEntity.getUUID());
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getENTITY(), livingEntity);
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getIS_PASSENGER(), livingEntity.isPassenger());
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getX_OLD(), livingEntity.xOld);
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getY_OLD(), livingEntity.yOld);
+        livingEntityRenderState.setStateValue(RenderStateKeys.INSTANCE.getZ_OLD(), livingEntity.zOld);
+    }
+
     @Inject(
             method = "setupRotations",
             at = @At("HEAD")
     )
     private void cobblemon$modifyRoll(S livingEntityRenderState, PoseStack poseStack, float f, float g, CallbackInfo ci) {
-        // TODO: 1.21.4
-
-        //if (entity.isPassenger()) {
-        //    var vehicle = entity.getVehicle();
-        //    if (vehicle instanceof PokemonEntity pokemonEntity) {
-        //        MountedLivingEntityRenderer.INSTANCE.render(entity, pokemonEntity, poseStack, bob, yBodyRot, partialTick, scale);
-        //    }
-        //}
+        if (livingEntityRenderState.getStateValue(RenderStateKeys.INSTANCE.getIS_PASSENGER()) == Boolean.TRUE) {
+            var vehicle = livingEntityRenderState.getStateValue(RenderStateKeys.INSTANCE.getVEHICLE());
+            if (vehicle instanceof PokemonEntity pokemonEntity && livingEntityRenderState instanceof PokemonRenderState pokemonRenderState) {
+                MountedLivingEntityRenderer.INSTANCE.render(livingEntityRenderState, pokemonEntity, poseStack, livingEntityRenderState.walkAnimationPos, livingEntityRenderState.bodyRot, pokemonRenderState.partialTicks(), livingEntityRenderState.scale);
+            }
+        }
     }
 }

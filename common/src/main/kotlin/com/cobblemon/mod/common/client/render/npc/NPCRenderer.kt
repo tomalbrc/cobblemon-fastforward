@@ -10,7 +10,6 @@ package com.cobblemon.mod.common.client.render.npc
 
 import com.cobblemon.mod.common.client.entity.NPCClientDelegate
 import com.cobblemon.mod.common.client.render.item.HeldItemRenderer
-import com.cobblemon.mod.common.client.render.models.blockbench.PosableEntityModel
 import com.cobblemon.mod.common.client.render.models.blockbench.npc.PosableNPCModel
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.VaryingModelRepository
@@ -21,8 +20,6 @@ import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context
 import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.world.item.ItemStack
-import kotlin.math.min
 
 class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, NPCRenderState, PosableNPCModel>(
     context,
@@ -31,7 +28,6 @@ class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, NPCRenderS
 ) {
     private val heldItemRenderer = HeldItemRenderer()
 
-    // 1. Tell Minecraft which state class to use
     override fun createRenderState(): NPCRenderState {
         return NPCRenderState()
     }
@@ -45,7 +41,6 @@ class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, NPCRenderS
         state.resourceIdentifier = entity.resourceIdentifier
         state.renderScale = entity.renderScale
         state.modelScale = entity.npc.modelScale
-        state.deathTime = entity.deathTime
 
         clientDelegate.currentAspects = entity.aspects
         clientDelegate.updatePartialTicks(partialTick)
@@ -91,15 +86,15 @@ class NPCRenderer(context: Context) : LivingEntityRenderer<NPCEntity, NPCRenderS
         model.resetLayerContext()
 
         if (state.deathTime < 1) {
-            //heldItemRenderer.renderOnModel(
-            //    state.mainHandItem,
-            //    clientDelegate,
-            //    poseMatrix,
-            //    buffer,
-            //    packedLight,
-            //    false,
-            //    /* entity/state = */ null
-            //)
+            heldItemRenderer.renderOnModel(
+                state.mainHandItem,
+                clientDelegate,
+                poseMatrix,
+                buffer,
+                packedLight,
+                false,
+                state.clientDelegate?.npcEntity
+            )
         }
     }
 

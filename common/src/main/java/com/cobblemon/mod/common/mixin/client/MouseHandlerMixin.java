@@ -12,6 +12,7 @@ import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.OrientationControllable;
 import com.cobblemon.mod.common.api.orientation.OrientationController;
 import com.cobblemon.mod.common.client.CobblemonClient;
+import com.cobblemon.mod.common.client.gui.party.PartyTutorialToasts;
 import com.cobblemon.mod.common.client.keybind.keybinds.PartySendBinding;
 import com.cobblemon.mod.common.client.keybind.keybinds.RidingFreelookBinding;
 import com.cobblemon.mod.common.duck.RidePassenger;
@@ -23,11 +24,11 @@ import com.mojang.blaze3d.Blaze3D;
 import kotlin.Pair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.ScrollWheelHandler;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
 import net.minecraft.world.phys.Vec3;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,7 +36,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.cobblemon.mod.common.client.gui.party.PartyTutorialToasts;
 
 import static com.google.common.primitives.Floats.min;
 import static net.minecraft.util.Mth.lerp;
@@ -43,7 +43,7 @@ import static net.minecraft.util.Mth.lerp;
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
     // TODO: 1.21.4
-    //@Shadow private double accumulatedScrollY;
+    @Shadow @Final private ScrollWheelHandler scrollWheelHandler;
     @Shadow @Final private Minecraft minecraft;
 
     @Unique SmoothDouble xMouseSmoother = new SmoothDouble();
@@ -58,62 +58,60 @@ public abstract class MouseHandlerMixin {
 
     @Shadow private double accumulatedDX;
 
-    @Shadow private double accumulatedDY;
-
     @Shadow private double lastHandleMovementTime;
 
     @Shadow public abstract boolean isMouseGrabbed();
 
     @Shadow protected abstract void turnPlayer(double movementTime);
 
+    @Shadow private double ypos;
     @Unique private double cobblemon$timeDelta;
 
     // TODO: 1.21.4
-    //@Inject(
-    //        method = "onScroll",
-    //        at = @At(
-    //                value = "FIELD",
-    //                target="Lnet/minecraft/client/MouseHandler;accumulatedScrollY:D",
-    //                opcode = Opcodes.PUTFIELD,
-    //                ordinal = 2,
-    //                shift = At.Shift.BEFORE
-    //        ),
-    //        cancellable = true
-    //)
-    //public void cobblemon$scrollParty(long window, double horizontal, double vertical, CallbackInfo ci) {
-    //    if (PartySendBinding.INSTANCE.getWasDown()) {
-    //        int i = (int) accumulatedScrollY;
-    //        if (i > 0) {
-    //            accumulatedScrollY -= i;
-    //            CobblemonClient.INSTANCE.getStorage().shiftSelected(false);
-    //            ci.cancel();
-    //            PartySendBinding.INSTANCE.actioned();
-    //            PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
-    //        } else if (i < 0) {
-    //            accumulatedScrollY -= i;
-    //            CobblemonClient.INSTANCE.getStorage().shiftSelected(true);
-    //            ci.cancel();
-    //            PartySendBinding.INSTANCE.actioned();
-    //            PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
-    //        }
-    //    }
-    //}
-//
-    //@Inject(
-    //    method = "onScroll",
-    //    at = @At(
-    //        value = "INVOKE",
-    //        target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"
-    //    ),
-    //    cancellable = true
-    //)
-    //public void cobblemon$doPokedexZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
-    //    PokedexUsageContext usageContext = CobblemonClient.INSTANCE.getPokedexUsageContext();
-    //    if (usageContext.getScanningGuiOpen()) {
-    //        usageContext.adjustZoom(vertical);
-    //        ci.cancel();
-    //    }
-    //}
+    @Inject(
+            method = "onScroll",
+            at = @At(
+                    value = "INVOKE",
+                    target="Lnet/minecraft/client/ScrollWheelHandler;onMouseScroll(DD)Lorg/joml/Vector2i;",
+                    shift = At.Shift.BEFORE
+            ),
+            cancellable = true
+    )
+    public void cobblemon$scrollParty(long window, double horizontal, double vertical, CallbackInfo ci) {
+        if (PartySendBinding.INSTANCE.getWasDown()) {
+            int i = (int) ypos;
+            if (i > 0) {
+                scrollWheelHandler.accumulatedScrollY -= i;
+                CobblemonClient.INSTANCE.getStorage().shiftSelected(false);
+                ci.cancel();
+                PartySendBinding.INSTANCE.actioned();
+                PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
+            } else if (i < 0) {
+                scrollWheelHandler.accumulatedScrollY -= i;
+                CobblemonClient.INSTANCE.getStorage().shiftSelected(true);
+                ci.cancel();
+                PartySendBinding.INSTANCE.actioned();
+                PartyTutorialToasts.INSTANCE.onHoldKeyScrollSwitchedSlot();
+            }
+        }
+    }
+
+    // TODO: 1.21.4 test
+    @Inject(
+        method = "onScroll",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/Screen;afterMouseAction()V"
+        ),
+        cancellable = true
+    )
+    public void cobblemon$doPokedexZoom(long window, double horizontal, double vertical, CallbackInfo ci) {
+        PokedexUsageContext usageContext = CobblemonClient.INSTANCE.getPokedexUsageContext();
+        if (usageContext.getScanningGuiOpen()) {
+            usageContext.adjustZoom(vertical);
+            ci.cancel();
+        }
+    }
 
     @WrapWithCondition(
             method = "turnPlayer",
@@ -126,20 +124,20 @@ public abstract class MouseHandlerMixin {
         LocalPlayer player,
         double cursorDeltaX,
         double cursorDeltaY,
-        @Local(argsOnly = true) double d,
-        @Local(argsOnly = true) double movementTime
+        @Local(argsOnly = true, name = "movementTime") double movementTime
     ) {
+        double d = this.minecraft.options.sensitivity().get();
         PokedexUsageContext usageContext = CobblemonClient.INSTANCE.getPokedexUsageContext();
         boolean returnValue = true;
         if (usageContext.getScanningGuiOpen()) {
             this.smoothTurnY.reset();
             this.smoothTurnX.reset();
-            var defaultSensitivity = this.minecraft.options.sensitivity().get() * 0.6 + 0.2;
+            var defaultSensitivity = d * 0.6 + 0.2;
             var spyglassSensitivity = Math.pow(defaultSensitivity, 3);
             var lookSensitivity = spyglassSensitivity * 8.0;
             var sensitivity = lerp(usageContext.getFovMultiplier(), spyglassSensitivity, lookSensitivity);
             var yRotationFlip = this.minecraft.options.invertYMouse().get() ? -1 : 1;
-            player.turn(this.accumulatedDX * sensitivity, (this.accumulatedDY * sensitivity * yRotationFlip));
+            player.turn(this.accumulatedDX * sensitivity, (this.scrollWheelHandler.accumulatedScrollY * sensitivity * yRotationFlip));
             returnValue = false;
         }
 

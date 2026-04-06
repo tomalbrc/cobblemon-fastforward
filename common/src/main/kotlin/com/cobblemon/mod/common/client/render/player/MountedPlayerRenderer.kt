@@ -24,7 +24,6 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.HumanoidArm
 import net.minecraft.world.phys.Vec3
 
-// TODO: 1.21.4
 /**
  * @author landonjw
  */
@@ -46,6 +45,7 @@ object MountedPlayerRenderer {
 
     fun animate(
         model: HumanoidModel<PlayerRenderState>,
+        renderState: PlayerRenderState,
         pokemonEntity: PokemonEntity,
         player: AbstractClientPlayer,
         headYaw: Float,
@@ -99,48 +99,49 @@ object MountedPlayerRenderer {
             )
         }
 
-        //applyRegularAnimation(model, player, ageInTicks)
+        applyRegularAnimation(model, renderState, player, ageInTicks)
     }
-    // TODO: 1.21.4
+
     /**
      * This does what Minecraft would typically do for various additional body part
      * rendering thingies. It's largely copy paste.
      */
     fun applyRegularAnimation(
         model: HumanoidModel<PlayerRenderState>,
+        renderState: PlayerRenderState,
         player: AbstractClientPlayer,
         ageInTicks: Float
     ) {
-    //    val rightHanded = player.mainArm == HumanoidArm.RIGHT
-    //    if (player.isUsingItem) {
-    //        val usingMainHand = player.usedItemHand == InteractionHand.MAIN_HAND
-    //        if (usingMainHand == rightHanded) {
-    //            model.poseRightArm(player)
-    //        } else {
-    //            model.poseLeftArm(player)
-    //        }
-    //    } else {
-    //        val offHandIsTwoHanded: Boolean = if (rightHanded) model.leftArmPose.isTwoHanded else model.rightArmPose.isTwoHanded
-    //        if (rightHanded != offHandIsTwoHanded) {
-    //            model.poseLeftArm(player)
-    //            model.poseRightArm(player)
-    //        } else {
-    //            model.poseRightArm(player)
-    //            model.poseLeftArm(player)
-    //        }
-    //    }
-//
-    //    model.setupAttackAnimation(player, ageInTicks)
-//
-    //    if (model.rightArmPose != HumanoidModel.ArmPose.SPYGLASS) {
-    //        AnimationUtils.bobModelPart(model.rightArm, ageInTicks, 1.0F);
-    //    }
-//
-    //    if (model.leftArmPose != HumanoidModel.ArmPose.SPYGLASS) {
-    //        AnimationUtils.bobModelPart(model.leftArm, ageInTicks, -1.0F);
-    //    }
-//
-    //    model.hat.copyFrom(model.head)
+        val rightHanded = player.mainArm == HumanoidArm.RIGHT
+        if (player.isUsingItem) {
+            val usingMainHand = player.usedItemHand == InteractionHand.MAIN_HAND
+            if (usingMainHand == rightHanded) {
+                model.poseRightArm(renderState, renderState.rightArmPose)
+            } else {
+                model.poseLeftArm(renderState, renderState.leftArmPose)
+            }
+        } else {
+            val offHandIsTwoHanded: Boolean = if (rightHanded) renderState.leftArmPose.isTwoHanded else renderState.rightArmPose.isTwoHanded
+            if (rightHanded != offHandIsTwoHanded) {
+                model.poseLeftArm(renderState, renderState.rightArmPose)
+                model.poseRightArm(renderState, renderState.leftArmPose)
+            } else {
+                model.poseRightArm(renderState, renderState.rightArmPose)
+                model.poseLeftArm(renderState, renderState.leftArmPose)
+            }
+        }
+
+        model.setupAttackAnimation(renderState, ageInTicks)
+
+        if (renderState.rightArmPose != HumanoidModel.ArmPose.SPYGLASS) {
+            AnimationUtils.bobModelPart(model.rightArm, ageInTicks, 1.0F);
+        }
+
+        if (renderState.leftArmPose != HumanoidModel.ArmPose.SPYGLASS) {
+            AnimationUtils.bobModelPart(model.leftArm, ageInTicks, -1.0F);
+        }
+
+        model.hat.copyFrom(model.head)
     }
 
     const val RIDING_SITTING_OFFSET = -10.0

@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.RandomSource
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.Block
@@ -43,7 +42,7 @@ abstract class GrowableStoneBlock(
     val nextStage: Block?
 ) : DirectionalBlock(settings) {
 
-    private val upShape: VoxelShape = Block.box(
+    private val upShape: VoxelShape = box(
         xzOffset.toDouble(),
         0.0,
         xzOffset.toDouble(),
@@ -143,7 +142,7 @@ abstract class GrowableStoneBlock(
         randomSource: RandomSource
     ): BlockState {
         return if (direction == state.getValue(FACING).opposite && !state.canSurvive(world, pos)) Blocks.AIR.defaultBlockState()
-        else super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
+        else super.updateShape(state, world, scheduledTickAccess, pos, direction, neighborPos, neighborState, randomSource)
     }
 
     override fun getShape(state: BlockState, world: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {

@@ -11,14 +11,12 @@ package com.cobblemon.mod.common.mixin.client;
 import com.cobblemon.mod.common.client.render.player.MountedPlayerRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-//import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-// TODO: 1.21.4
 
 /**
  * This mixin adds to the head of the renderToBuffer function and allows us to detect if it is a HumanoidModel and
@@ -28,20 +26,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * @author Hiroku
  * @since May 16, 2025
  */
-//@Mixin(AgeableListModel.class)
-//public class AgeableListModelMixin {
-//    @Inject(method = "renderToBuffer", at = @At("HEAD"))
-//    private void cobblemon$renderToBuffer(
-//        PoseStack poseStack,
-//        VertexConsumer vertexConsumer,
-//        int packedLight,
-//        int packedOverlay,
-//        int colour,
-//        CallbackInfo ci
-//    ) {
-//        Model model = (Model) (Object) this;
-//        if (model instanceof HumanoidModel<?> && MountedPlayerRenderer.shouldApplyRootAnimation) {
-//            MountedPlayerRenderer.INSTANCE.animateRoot(poseStack);
-//        }
-//    }
-//}
+@Mixin(Model.class)
+public class AgeableListModelMixin {
+    @Inject(method = "renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V", at = @At("HEAD"))
+    private void cobblemon$renderToBuffer(
+        PoseStack poseStack,
+        VertexConsumer vertexConsumer,
+        int packedLight,
+        int packedOverlay,
+        int colour,
+        CallbackInfo ci
+    ) {
+        Model model = (Model) (Object) this;
+        if (model instanceof HumanoidModel<?> && MountedPlayerRenderer.shouldApplyRootAnimation) {
+            MountedPlayerRenderer.INSTANCE.animateRoot(poseStack);
+        }
+    }
+}

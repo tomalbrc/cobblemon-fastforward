@@ -33,7 +33,7 @@ object CobblemonRecipeTypes : PlatformRegistry<Registry<RecipeType<*>>, Resource
         get() = Registries.RECIPE_TYPE
 
     fun <T : Recipe<*>> register(identifier: String): RecipeType<T> {
-        return Registry.register(
+                return Registry.register(
                 BuiltInRegistries.RECIPE_TYPE,
                 identifier,
                 object : RecipeType<T> {

@@ -9,7 +9,6 @@
 package com.cobblemon.mod.common.block
 
 import com.cobblemon.mod.common.CobblemonBlocks
-import com.cobblemon.mod.common.client.gui.interact.wheel.Orientation
 import com.mojang.serialization.MapCodec
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -27,7 +26,10 @@ import net.minecraft.world.item.alchemy.PotionContents
 import net.minecraft.world.item.alchemy.Potions
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.*
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.DispenserBlock
+import net.minecraft.world.level.block.HorizontalDirectionalBlock
+import net.minecraft.world.level.block.RotatedPillarBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.IntegerProperty
@@ -111,16 +113,16 @@ class SaccharineLogSlatheredBlock(properties: Properties) : HorizontalDirectiona
         val facingDirection = state.getValue(FACING)
         val targetPos = pos.relative(facingDirection)
 // TODO: 1.21.4
-        //if (neighborPos == targetPos) {
-        //    val fluidState = level.getFluidState(neighborPos)
-        //    // Revert log to non-honey block if touching fluid
-        //    if (fluidState.amount > 3) {
-        //        val newState = CobblemonBlocks.SACCHARINE_LOG.defaultBlockState()
-        //            .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS))
-        //        level.playSound(null, pos, SoundEvents.GENERIC_SWIM, SoundSource.BLOCKS)
-        //        SaccharineLogBlock.changeLogType(level, pos, newState)
-        //    }
-        //}
+        if (pos == targetPos) {
+            val fluidState = level.getFluidState(targetPos)
+            // Revert log to non-honey block if touching fluid
+            if (fluidState.amount > 3) {
+                val newState = CobblemonBlocks.SACCHARINE_LOG.defaultBlockState()
+                    .setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS))
+                level.playSound(null, pos, SoundEvents.GENERIC_SWIM, SoundSource.BLOCKS)
+                SaccharineLogBlock.changeLogType(level, pos, newState)
+            }
+        }
 
         super.neighborChanged(state, level, pos, block, orientation, movedByPiston)
     }

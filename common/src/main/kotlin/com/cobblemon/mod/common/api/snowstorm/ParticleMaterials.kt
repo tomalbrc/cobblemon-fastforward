@@ -1,3 +1,5 @@
+package com.cobblemon.mod.common.api.snowstorm
+
 import com.cobblemon.mod.common.client.render.shader.CobblemonShaders
 import com.mojang.blaze3d.platform.GlStateManager
 import com.mojang.blaze3d.systems.RenderSystem
@@ -7,6 +9,7 @@ import net.minecraft.client.particle.ParticleRenderType
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.client.renderer.texture.TextureAtlas
+import net.minecraft.util.TriState
 
 object ParticleMaterials {
 
@@ -14,15 +17,12 @@ object ParticleMaterials {
         "cobblemon_particle_alpha",
         DefaultVertexFormat.PARTICLE,
         VertexFormat.Mode.QUADS,
-        256,   // Buffer size
-        false, // affectsCrumbling
-        false, // sortOnUpload
+        256,
+        false,
+        false,
         RenderType.CompositeState.builder()
-            // Note: In 1.21.4, ShaderStateShard usually takes the ShaderProgram directly,
-            // so drop the lambda if CobblemonShaders.PARTICLE_CUTOUT is already a ShaderProgram.
-            // TODO: 1.21.4
-            //.setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_CUTOUT))
-            //.setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, false, false))
+            .setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_CUTOUT))
+            .setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, TriState.FALSE, false))
             .setTransparencyState(object : RenderStateShard.TransparencyStateShard("alpha_transparency", {
                 RenderSystem.enableBlend()
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
@@ -35,12 +35,8 @@ object ParticleMaterials {
             .createCompositeState(false)
     )
 
-    // 2. Instantiate the final ParticleRenderType with a String and the RenderType
     val ALPHA = ParticleRenderType("ALPHA", ALPHA_RENDER_TYPE)
 
-    // ---------------------------------------------------------
-
-    // Repeat the process for ADD
     private val ADD_RENDER_TYPE: RenderType = RenderType.create(
         "cobblemon_particle_add",
         DefaultVertexFormat.PARTICLE,
@@ -49,9 +45,8 @@ object ParticleMaterials {
         false,
         false,
         RenderType.CompositeState.builder()
-            // TODO: 1.21.4
-            //.setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
-            //.setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, false, false))
+            .setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
+            .setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, TriState.FALSE, false))
             .setTransparencyState(object : RenderStateShard.TransparencyStateShard("add_transparency", {
                 RenderSystem.enableBlend()
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
@@ -66,9 +61,6 @@ object ParticleMaterials {
 
     val ADD = ParticleRenderType("ADD", ADD_RENDER_TYPE)
 
-    // ---------------------------------------------------------
-
-    // BLEND RenderType
     private val BLEND_RENDER_TYPE: RenderType = RenderType.create(
         "cobblemon_particle_blend",
         DefaultVertexFormat.PARTICLE,
@@ -77,9 +69,8 @@ object ParticleMaterials {
         false,
         false,
         RenderType.CompositeState.builder()
-            // TODO: 1.21.4
-            //.setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
-            //.setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, false, false))
+            .setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
+            .setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, TriState.FALSE, false))
             .setTransparencyState(object : RenderStateShard.TransparencyStateShard("blend_transparency", {
                 RenderSystem.enableBlend()
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO)
@@ -94,9 +85,6 @@ object ParticleMaterials {
 
     val BLEND = ParticleRenderType("BLEND", BLEND_RENDER_TYPE)
 
-    // ---------------------------------------------------------
-
-    // OPAQUE RenderType
     private val OPAQUE_RENDER_TYPE: RenderType = RenderType.create(
         "cobblemon_particle_opaque",
         DefaultVertexFormat.PARTICLE,
@@ -105,9 +93,8 @@ object ParticleMaterials {
         false,
         false,
         RenderType.CompositeState.builder()
-            // TODO: 1.21.4
-            //.setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
-            //.setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, false, false))
+            .setShaderState(RenderStateShard.ShaderStateShard(CobblemonShaders.PARTICLE_BLEND))
+            .setTextureState(RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_PARTICLES, TriState.FALSE, false))
             .setTransparencyState(object : RenderStateShard.TransparencyStateShard("opaque_transparency", {
                 RenderSystem.enableBlend()
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE)

@@ -21,6 +21,7 @@ import com.cobblemon.mod.common.integration.jei.cooking.CampfirePotRecipeCategor
 import com.cobblemon.mod.common.mixin.accessor.RecipeBookComponentAccessor
 import com.cobblemon.mod.common.net.messages.client.cooking.ToggleCookingPotLidPacket
 import com.cobblemon.mod.common.util.cobblemonResource
+import com.mojang.blaze3d.systems.RenderSystem
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.gui.GuiGraphics
@@ -29,11 +30,7 @@ import net.minecraft.client.gui.components.StateSwitchingButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen
-import net.minecraft.client.gui.screens.recipebook.GhostSlots
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
-import net.minecraft.client.gui.screens.recipebook.RecipeCollection
-import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener
+import net.minecraft.client.gui.screens.recipebook.*
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.context.ContextMap
@@ -41,6 +38,8 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.StackedItemContents
 import net.minecraft.world.inventory.ClickType
 import net.minecraft.world.inventory.Slot
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.crafting.RecipeBookCategories
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay
 import net.minecraft.world.item.crafting.display.RecipeDisplay
 import java.util.function.Predicate
@@ -57,25 +56,22 @@ class CookingPotScreen(
     Component.translatable("cobblemon.container.campfire_pot")
 ), RecipeUpdateListener {
 
-    class FurnaceRecipeBookComponent(
-        abstractFurnaceMenu: CookingPotMenu,
-        private val recipeFilterName: Component,
-        list: MutableList<TabInfo?>?
-    ) : RecipeBookComponent<CookingPotMenu>(abstractFurnaceMenu, list) {
+    class CookingPotRecipeBookComponent(
+        menu: CookingPotMenu,
+        private val recipeFilterName: Component
+    ) : RecipeBookComponent<CookingPotMenu>(menu, listOf(
+        TabInfo(SearchRecipeBookCategory.FURNACE),
+        TabInfo(Items.PORKCHOP, RecipeBookCategories.FURNACE_FOOD),
+        TabInfo(Items.STONE, RecipeBookCategories.FURNACE_BLOCKS),
+        TabInfo(Items.LAVA_BUCKET, Items.EMERALD, RecipeBookCategories.FURNACE_MISC)
+    )) {
         override fun initFilterButtonTextures() {
             this.filterButton.initTextureValues(FILTER_SPRITES)
         }
 
         override fun isCraftingSlot(slot: Slot): Boolean {
-            val var10000: Boolean
-            when (slot.index) {
-                0, 1, 2 -> var10000 = true
-                else -> var10000 = false
-            }
-
-            return var10000
+            return slot.index in 1..10
         }
-
 
         override fun fillGhostRecipe(ghostSlots: GhostSlots, recipeDisplay: RecipeDisplay, contextMap: ContextMap) {
             // TODO: 1.21.4
@@ -112,7 +108,6 @@ class CookingPotScreen(
         }
     }
 
-
     companion object {
         private const val BACKGROUND_HEIGHT = 166
         private const val BACKGROUND_WIDTH = 176
@@ -130,7 +125,7 @@ class CookingPotScreen(
         )
     }
 
-    private val recipeBookComponent: RecipeBookComponent<*> = FurnaceRecipeBookComponent(menu, Component.empty(), mutableListOf())
+    private val recipeBookComponent: RecipeBookComponent<*> = CookingPotRecipeBookComponent(menu, Component.translatable("cobblemon.container.campfire_pot"))
     private var widthTooNarrow: Boolean = false
 
     private lateinit var cookButton: CookButton
@@ -233,32 +228,30 @@ class CookingPotScreen(
         } else {
             super.render(context, mouseX, mouseY, partialTicks)
             this.recipeBookComponent.render(context, mouseX, mouseY, partialTicks)
-            // TODO: 1.21.4
-            //this.recipeBookComponent.renderGhostRecipe(context, this.leftPos, this.topPos, true, partialTicks)
             this.recipeBookComponent.renderGhostRecipe(context, true)
         }
 
-        //val resultSlot = menu.slots[menu.resultSlotIndex]
-        //val optionalRecipe = menu.currentActiveRecipe
-        //if (optionalRecipe != null && !optionalRecipe.value.result.isEmpty && !resultSlot.hasItem()) {
-        //    val resultItem = menu.previewItem
-//
-        //    RenderSystem.enableBlend()
-        //    RenderSystem.setShaderColor(1F, 1F, 1F, 0.5F)
-//
-        //    context.renderFakeItem(resultItem, leftPos + resultSlot.x, topPos + resultSlot.y);
-        //    context.renderItemDecorations(font, resultItem, leftPos + resultSlot.x, topPos + resultSlot.y)
-//
-        //    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
-        //    RenderSystem.disableBlend()
-//
-        //    if (isHovering(resultSlot.x, resultSlot.y, 16, 16, mouseX.toDouble(), mouseY.toDouble()) && menu.carried.isEmpty) {
-        //        context.renderTooltip(font, getTooltipFromContainerItem(resultItem), resultItem.tooltipImage, mouseX, mouseY)
-        //    }
-        //}
-//
-        //this.renderTooltip(context, mouseX, mouseY)
-        //this.recipeBookComponent.renderTooltip(context, this.leftPos, this.topPos, mouseX, mouseY)
+        val resultSlot = menu.getSlot(0)
+        val optionalRecipe = menu.currentActiveRecipe
+        if (optionalRecipe != null && !optionalRecipe.value.result.isEmpty && !resultSlot.hasItem()) {
+            val resultItem = menu.previewItem
+
+            RenderSystem.enableBlend()
+            RenderSystem.setShaderColor(1F, 1F, 1F, 0.5F)
+
+            context.renderFakeItem(resultItem, leftPos + resultSlot.x, topPos + resultSlot.y);
+            context.renderItemDecorations(font, resultItem, leftPos + resultSlot.x, topPos + resultSlot.y)
+
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
+            RenderSystem.disableBlend()
+
+            if (isHovering(resultSlot.x, resultSlot.y, 16, 16, mouseX.toDouble(), mouseY.toDouble()) && menu.carried.isEmpty) {
+                context.renderTooltip(font, getTooltipFromContainerItem(resultItem), resultItem.tooltipImage, mouseX, mouseY)
+            }
+        }
+
+        this.renderTooltip(context, mouseX, mouseY)
+        this.recipeBookComponent.renderTooltip(context, this.leftPos, this.topPos, this.hoveredSlot)
     }
 
     override fun renderSlot(guiGraphics: GuiGraphics, slot: Slot) {
@@ -279,8 +272,6 @@ class CookingPotScreen(
     override fun fillGhostRecipe(recipeDisplay: RecipeDisplay) {
         this.recipeBookComponent.fillGhostRecipe(recipeDisplay)
     }
-    // TODO: 1.21.4
-    //override fun getRecipeBookComponent(): RecipeBookComponent<*> = this.recipeBookComponent
 
     override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val progressX = leftPos + 96

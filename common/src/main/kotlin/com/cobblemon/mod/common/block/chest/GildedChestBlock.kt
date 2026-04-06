@@ -38,7 +38,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.*
@@ -116,7 +115,7 @@ class GildedChestBlock(settings: Properties, val type: Type = Type.RED) : BaseEn
         randomSource: RandomSource
     ): BlockState {
         if (state.getValue(WATERLOGGED)) scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(world))
-        return super.updateShape(neighborState, world, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
+        return super.updateShape(state, world, scheduledTickAccess, pos, direction, neighborPos, neighborState, randomSource)
     }
 
     override fun getFluidState(state: BlockState): FluidState {
@@ -200,7 +199,6 @@ class GildedChestBlock(settings: Properties, val type: Type = Type.RED) : BaseEn
         if (world.getBlockState(pos.above()).isSolidRender) return InteractionResult.FAIL
         player.openMenu(entity)
         if (!player.level().isClientSide) {
-            // TODO: 1.21.4
             PiglinAi.angerNearbyPiglins(world as ServerLevel, player, true)
         }
         return InteractionResult.SUCCESS

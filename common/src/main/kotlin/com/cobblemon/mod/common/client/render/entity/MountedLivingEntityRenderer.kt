@@ -11,18 +11,19 @@ package com.cobblemon.mod.common.client.render.entity
 import com.cobblemon.mod.common.api.riding.Rideable
 import com.cobblemon.mod.common.client.MountedPokemonAnimationRenderController
 import com.cobblemon.mod.common.client.entity.PokemonClientDelegate
+import com.cobblemon.mod.common.client.render.state.RenderStateKeys
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState
 import net.minecraft.util.Mth
-import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.phys.Vec3
 import org.joml.AxisAngle4f
 import org.joml.Vector3f
 
 object MountedLivingEntityRenderer {
     fun render(
-        entity: LivingEntity,
+        renderState: LivingEntityRenderState,
         pokemon: PokemonEntity,
         stack: PoseStack,
         bob: Float,
@@ -30,9 +31,10 @@ object MountedLivingEntityRenderer {
         partialTicks: Float,
         i: Float
     ) {
-        if (entity.vehicle !is Rideable) return
+        if (renderState.getStateValue(RenderStateKeys.VEHICLE)?.vehicle !is Rideable) return
         val matrix = stack.last().pose()
         val delegate = pokemon.delegate as PokemonClientDelegate
+        val entity = renderState.getStateValue(RenderStateKeys.ENTITY)?: return
         val locator = delegate.locatorStates[delegate.getSeatLocator(entity)]
 
         //Positions entity
@@ -55,7 +57,7 @@ object MountedLivingEntityRenderer {
             matrix.translate(playerPos.subtract(entityPos).toVector3f().negate())
             matrix.translate(locator.matrix.getTranslation(Vector3f()))
 
-            val offset = Vector3f(0f, entity.bbHeight / 2, 0f).mul(-1f)
+            val offset = Vector3f(0f, renderState.boundingBoxHeight / 2, 0f).mul(-1f)
 
             matrix.rotate(locator.matrix.getRotation(AxisAngle4f()))
             matrix.rotate(Axis.YP.rotationDegrees(180 + yBodyRot))

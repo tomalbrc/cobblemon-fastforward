@@ -28,9 +28,8 @@ public abstract class ModelLoaderMixin {
         at = @At(value = "INVOKE", target = "Ljava/util/Map;forEach(Ljava/util/function/BiConsumer;)V", ordinal = 0)
     )
     public void init(ModelBakery.TextureGetter textureGetter, CallbackInfoReturnable<ModelBakery.BakingResult> cir, @Local Map<ModelResourceLocation, BakedModel> map) {
-        // TODO: 1.21.4
-        //CobblemonBakingOverrides.INSTANCE.getModels().forEach(bakingOverride -> {
-        //    map.put(bakingOverride.getModelIdentifier(), bakingOverride.getModel());
-        //});
+        CobblemonBakingOverrides.INSTANCE.getModels().forEach(bakingOverride -> {
+            map.put(bakingOverride.getModelIdentifier(), bakingOverride.getModel());
+        });
     }
 }

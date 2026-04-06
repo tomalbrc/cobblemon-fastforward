@@ -24,6 +24,8 @@ import com.cobblemon.mod.common.util.cobblemonResource
 import com.cobblemon.mod.common.util.enchantmentRegistry
 import com.cobblemon.mod.common.util.playSoundServer
 import com.cobblemon.mod.common.util.toEquipmentSlot
+import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundSource
@@ -43,8 +45,9 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.phys.Vec3
 
-class PokerodItem(val pokeRodId: ResourceLocation, settings: Properties) : FishingRodItem(settings) {
-
+class PokerodItem(val pokeRodId: ResourceLocation, settings: Properties) : FishingRodItem(settings.component(
+    DataComponents.ITEM_NAME, Component.translatable("item.cobblemon.poke_rod")
+)) {
     companion object {
         fun getBaitStackOnRod(stack: ItemStack): ItemStack {
             return stack.components.get(CobblemonItemComponents.BAIT)?.stack ?: ItemStack.EMPTY
@@ -235,14 +238,6 @@ class PokerodItem(val pokeRodId: ResourceLocation, settings: Properties) : Fishi
         }
         return InteractionResult.SUCCESS
     }
-
-    // TODO: 1.21.4
-    //override fun getEnchantmentValue(): Int {
-    //    return 1
-    //}
-    //override fun getDescriptionId(): String {
-    //    return "item.cobblemon.poke_rod"
-    //}
 
     private fun playAttachSound(entity: Entity) {
         entity.playSound(CobblemonSounds.FISHING_BAIT_ATTACH, 1F, 1F)

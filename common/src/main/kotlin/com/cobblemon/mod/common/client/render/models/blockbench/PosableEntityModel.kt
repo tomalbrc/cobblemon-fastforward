@@ -9,8 +9,8 @@
 package com.cobblemon.mod.common.client.render.models.blockbench
 
 import com.cobblemon.mod.common.client.render.models.blockbench.repository.RenderContext
-import com.cobblemon.mod.common.client.render.pokemon.PokemonRenderer
 import com.cobblemon.mod.common.client.render.state.PosableEntityRenderState
+import com.cobblemon.mod.common.entity.PosableEntity
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.renderer.RenderType
 import com.mojang.blaze3d.vertex.VertexConsumer
@@ -69,14 +69,12 @@ abstract class PosableEntityModel<T : LivingEntityRenderState>(modelPart: ModelP
 
     // Called by LivingEntityRenderer's render method before calling model.render (which is this.render in this case)
     override fun setupAnim(
-        entity: T
+        renderState: T
     ) {
-        if (entity is PokemonRenderer.PokemonRenderState) {
-            setupEntityTypeContext(entity)
-            //if (entity is PosableEntity) {
-                val ticks = getTicksForAnimation(entity, 0F, 0F, entity.ageInTicks, entity.entity.yHeadRot, entity.entity.xRot)
-                posableModel.applyAnimations(entity.entity, entity.delegate as PosableState, 0f, 0f, entity.ageInTicks, entity.entity.yHeadRot, entity.entity.xRot)
-            //}
+        if (renderState is PosableEntityRenderState) {
+            setupEntityTypeContext(renderState)
+            val ticks = getTicksForAnimation(renderState, 0f, 0f, renderState.partialTicks(), renderState.yRot, renderState.xRot)
+            posableModel.applyAnimations(renderState.entity(), renderState.delegate() as PosableState, 0f, 0f, ticks, renderState.yRot, renderState.xRot)
         }
     }
 
@@ -97,7 +95,9 @@ abstract class PosableEntityModel<T : LivingEntityRenderState>(modelPart: ModelP
     open fun setupEntityTypeContext(renderState: PosableEntityRenderState?) {
         renderState?.let {
             context.put(RenderContext.ENTITY, it.entity())
-            context.put(RenderContext.POSABLE_STATE, it.delegate() as PosableState)
+            if (it.delegate() is PosableEntity) {
+                context.put(RenderContext.POSABLE_STATE, it.delegate() as PosableState)
+            }
         }
     }
 }

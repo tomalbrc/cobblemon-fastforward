@@ -94,10 +94,8 @@ class BerryBlockRenderer(private val context: BlockEntityRendererProvider.Contex
         //Mulch is rendered on a different layer than the actual berries so
         val mulchBuf = vertexConsumers.getBuffer(RenderType.cutout())
         val model = mulchModels[entity.mulchVariant]
-        model?.let {
-            it.getModel().getQuads(entity.blockState, null, entity.level?.random).forEach { quad ->
-                mulchBuf.putBulkData(matrices.last(), quad, 1F, 1F, 1F, 1F, light, overlay)
-            }
+        model?.getModel()?.getQuads(entity.blockState, null, entity.level?.random)?.forEach { quad ->
+            mulchBuf.putBulkData(matrices.last(), quad, 1F, 1F, 1F, 1F, light, overlay)
         }
         matrices.popPose()
     }

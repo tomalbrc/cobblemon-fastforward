@@ -22,7 +22,6 @@ import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.ScheduledTickAccess
 import net.minecraft.world.level.block.BaseEntityBlock
@@ -82,7 +81,7 @@ class DisplayCaseBlock(settings: Properties) : BaseEntityBlock(settings) {
         randomSource: RandomSource
     ): BlockState {
         return if (direction == state.getValue(FACING) && !state.canSurvive(levelReader, pos)) Blocks.AIR.defaultBlockState()
-        else super.updateShape(neighborState, levelReader, scheduledTickAccess, neighborPos, direction, pos, state, randomSource)
+        else super.updateShape(state, levelReader, scheduledTickAccess, pos, direction, neighborPos, neighborState, randomSource)
     }
 
     override fun useWithoutItem(

@@ -118,7 +118,8 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
             val preservedSeasonings = seasoningSlots.map { container.getItem(it).copy() }
 
             // TODO: 1.21.4
-            //this.beginPlacingRecipe()
+            //ServerPlaceRecipe.placeRecipe<>(this, 3, 3, )
+            //this.handlePlacement()
             //try {
             //    val serverPlaceRecipe = ServerPlaceRecipe(this)
             //    serverPlaceRecipe.recipeClicked(player, castedRecipe, placeAll)

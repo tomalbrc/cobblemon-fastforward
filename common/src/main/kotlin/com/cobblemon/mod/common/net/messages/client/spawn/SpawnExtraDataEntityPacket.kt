@@ -12,11 +12,10 @@ import com.cobblemon.mod.common.api.net.NetworkPacket
 import com.cobblemon.mod.common.mixin.invoker.ClientPlayNetworkHandlerInvoker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.world.entity.Entity
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.protocol.PacketUtils
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
-import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.phys.Vec3
 
@@ -33,7 +32,6 @@ abstract class SpawnExtraDataEntityPacket<T: NetworkPacket<T>, E : Entity>(var v
     abstract fun checkType(entity: Entity): Boolean
 
     fun spawnAndApply(client: Minecraft) {
-
         val player = client.player ?: return
         val world = player.level() as? ClientLevel ?: return
         // This is a copy pasta of ClientPlayNetworkHandler#onEntitySpawn
@@ -41,7 +39,6 @@ abstract class SpawnExtraDataEntityPacket<T: NetworkPacket<T>, E : Entity>(var v
         // We invoke applyData then we add the entity to the world.
         PacketUtils.ensureRunningOnSameThread(this.vanillaSpawnPacket, player.connection, client)
         val entityType = this.vanillaSpawnPacket.type
-        // TODO: 1.21.4
         val entity = entityType.create(world, EntitySpawnReason.LOAD) ?: return
         entity.recreateFromPacket(this.vanillaSpawnPacket)
         entity.deltaMovement = Vec3(

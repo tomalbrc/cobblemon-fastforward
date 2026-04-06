@@ -8,6 +8,7 @@
 
 package com.cobblemon.mod.common
 
+import com.cobblemon.mod.common.util.cobblemonResource
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
@@ -17,16 +18,21 @@ import net.minecraft.world.item.crafting.RecipeBookCategory
 // TODO: 1.21.4
 class CobblemonRecipeCategories {
     companion object {
+        @JvmField
         val COOKING_POT_SEARCH = register("cooking_pot_search")
+        @JvmField
         val COOKING_POT_FOODS = register("cooking_pot_foods")
+        @JvmField
         val COOKING_POT_MEDICINES = register("cooking_pot_medicines")
+        @JvmField
         val COOKING_POT_COMPLEX_DISHES = register("cooking_pot_complex_dishes")
+        @JvmField
         val COOKING_POT_MISC = register("cooking_pot_misc")
 
         private fun register(string: String): RecipeBookCategory {
             return Registry.register(
                 BuiltInRegistries.RECIPE_BOOK_CATEGORY,
-                ResourceLocation.fromNamespaceAndPath("cobblemon", string),
+                cobblemonResource(string),
                 RecipeBookCategory()
             )
         }
@@ -44,8 +50,8 @@ class CobblemonRecipeCategories {
         this.id = id
     }
 
-    fun toVanillaCategory(): RecipeBookCategory {
-        return BuiltInRegistries.RECIPE_BOOK_CATEGORY.getValue(this.id)!!
+    fun toVanillaCategory(): RecipeBookCategory? {
+        return BuiltInRegistries.RECIPE_BOOK_CATEGORY.getValue(this.id)
     }
 }
 

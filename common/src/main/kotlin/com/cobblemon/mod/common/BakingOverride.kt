@@ -23,7 +23,7 @@ data class BakingOverride(
     val modelLocation: ResourceLocation,
     val modelIdentifier: ModelResourceLocation
 ) {
-    fun getModel(): BakedModel {
+    fun getModel(): BakedModel? {
         return Minecraft.getInstance().modelManager.getModel(modelIdentifier)
     }
 }
