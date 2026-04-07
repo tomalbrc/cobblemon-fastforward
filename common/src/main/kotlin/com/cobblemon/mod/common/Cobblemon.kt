@@ -126,7 +126,7 @@ import kotlin.reflect.jvm.isAccessible
 import kotlin.reflect.jvm.javaField
 
 object Cobblemon {
-    const val MODID = CobblemonBuildDetails.MOD_ID
+    const val MODID = "cobblemon"
     const val VERSION = CobblemonBuildDetails.VERSION
     const val CONFIG_PATH = "config/$MODID/main.json"
     @JvmField

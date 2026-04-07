@@ -87,7 +87,7 @@ sourceSets {
                 }
 
                 property("license", generateLicenseHeader())
-                property("modid", "cobblemon")
+                property("modid", "cobblemon-fastforward")
                 property("version", project.version())
                 property("isSnapshot", if(rootProject.isSnapshot()) "true" else "false")
                 property("gitCommit", versioning.info.commit)

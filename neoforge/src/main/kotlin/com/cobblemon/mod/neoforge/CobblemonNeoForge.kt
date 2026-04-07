@@ -89,7 +89,7 @@ import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
 import java.util.*
 import kotlin.reflect.KClass
 
-@Mod(Cobblemon.MODID)
+@Mod("cobblemon-fastforward")
 class CobblemonNeoForge : CobblemonImplementation {
     override val modAPI = ModAPI.NEOFORGE
     private val hasBeenSynced = hashSetOf<UUID>()
