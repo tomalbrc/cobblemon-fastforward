@@ -9,7 +9,9 @@
 package com.cobblemon.mod.common.client.gui.cookingpot
 
 import com.cobblemon.mod.common.Cobblemon
+import com.cobblemon.mod.common.CobblemonItems
 import com.cobblemon.mod.common.CobblemonNetwork.sendToServer
+import com.cobblemon.mod.common.CobblemonRecipeCategories
 import com.cobblemon.mod.common.api.gui.blitk
 import com.cobblemon.mod.common.block.campfirepot.CampfirePotColor
 import com.cobblemon.mod.common.block.campfirepot.CookingPotMenu
@@ -30,8 +32,12 @@ import net.minecraft.client.gui.components.StateSwitchingButton
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.WidgetSprites
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import net.minecraft.client.gui.screens.recipebook.*
+import net.minecraft.client.gui.screens.recipebook.GhostSlots
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
+import net.minecraft.client.gui.screens.recipebook.RecipeCollection
+import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener
 import net.minecraft.network.chat.Component
+import net.minecraft.recipebook.PlaceRecipeHelper
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.context.ContextMap
 import net.minecraft.world.entity.player.Inventory
@@ -39,11 +45,13 @@ import net.minecraft.world.entity.player.StackedItemContents
 import net.minecraft.world.inventory.ClickType
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.crafting.RecipeBookCategories
-import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay
 import net.minecraft.world.item.crafting.display.RecipeDisplay
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import java.util.function.Predicate
 import kotlin.math.ceil
+import kotlin.math.min
 
 @Environment(EnvType.CLIENT)
 class CookingPotScreen(
@@ -60,10 +68,13 @@ class CookingPotScreen(
         menu: CookingPotMenu,
         private val recipeFilterName: Component
     ) : RecipeBookComponent<CookingPotMenu>(menu, listOf(
-        TabInfo(SearchRecipeBookCategory.FURNACE),
-        TabInfo(Items.PORKCHOP, RecipeBookCategories.FURNACE_FOOD),
-        TabInfo(Items.STONE, RecipeBookCategories.FURNACE_BLOCKS),
-        TabInfo(Items.LAVA_BUCKET, Items.EMERALD, RecipeBookCategories.FURNACE_MISC)
+        //TabInfo(SearchRecipeBookCategory.FURNACE), // TODO: 1.21.4
+        TabInfo(Items.COMPASS, CobblemonRecipeCategories.COOKING_POT_SEARCH),
+        TabInfo(CobblemonItems.LEEK_AND_POTATO_STEW, CobblemonRecipeCategories.COOKING_POT_FOODS),
+        TabInfo(CobblemonItems.POTION, CobblemonRecipeCategories.COOKING_POT_MEDICINES),
+        TabInfo(CobblemonItems.APRIJUICE_RED, CobblemonRecipeCategories.COOKING_POT_COMPLEX_DISHES),
+        TabInfo(CobblemonItems.PROTEIN, CobblemonRecipeCategories.COOKING_POT_MISC),
+
     )) {
         override fun initFilterButtonTextures() {
             this.filterButton.initTextureValues(FILTER_SPRITES)
@@ -74,15 +85,27 @@ class CookingPotScreen(
         }
 
         override fun fillGhostRecipe(ghostSlots: GhostSlots, recipeDisplay: RecipeDisplay, contextMap: ContextMap) {
-            // TODO: 1.21.4
-            //ghostSlots.setResult(this.menu.getSlot(0), contextMap, recipeDisplay.result());
-            //if (recipeDisplay instanceof FurnaceRecipeDisplay furnaceRecipeDisplay) {
-            //    ghostSlots.setInput(this.menu.slots.get(0), contextMap, recipeDisplay.ingredient());
-            //    Slot slot = (Slot)((AbstractFurnaceMenu)this.menu).slots.get(1);
-            //    if (slot.getItem().isEmpty()) {
-            //        ghostSlots.setInput(slot, contextMap, furnaceRecipeDisplay.fuel());
-            //    }
-            //}
+            ghostSlots.setResult(this.menu.getSlot(0), contextMap, recipeDisplay.result())
+            if (recipeDisplay is ShapedCraftingRecipeDisplay) {
+                val list = (1.. 12).map { this.menu.getSlot(it) }
+                PlaceRecipeHelper.placeRecipe(
+                    3,
+                    3,
+                    recipeDisplay.width(),
+                    recipeDisplay.height(),
+                    recipeDisplay.ingredients()) { arg3x: SlotDisplay, ix: Int, jx: Int, k: Int ->
+
+                    val slot = list[ix] as Slot
+                    ghostSlots.setInput(slot, contextMap, arg3x)
+                }
+            } else if (recipeDisplay is ShapelessCraftingRecipeDisplay) {
+                val list = (1.. 9).map { this.menu.getSlot(it) }
+                val i = min(recipeDisplay.ingredients().size, list.size)
+
+                for (j in 0..<i) {
+                    ghostSlots.setInput(list.get(j), contextMap, recipeDisplay.ingredients().get(j))
+                }
+            }
         }
 
         override fun getRecipeFilterName(): Component {
@@ -95,7 +118,7 @@ class CookingPotScreen(
         ) {
             recipeCollection.selectRecipes(
                 stackedItemContents,
-                Predicate { recipeDisplay: RecipeDisplay? -> recipeDisplay is FurnaceRecipeDisplay })
+                Predicate { recipeDisplay: RecipeDisplay? -> true })
         }
 
         companion object {

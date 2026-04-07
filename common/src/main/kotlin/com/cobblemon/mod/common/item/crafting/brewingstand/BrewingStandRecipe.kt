@@ -30,7 +30,7 @@ class BrewingStandRecipe(
     override fun getType() = CobblemonRecipeTypes.BREWING_STAND
 
     override fun placementInfo(): PlacementInfo {
-        return PlacementInfo.create(listOf(input, bottle))
+        return PlacementInfo.create(listOf(input))
     }
 
     override fun recipeBookCategory(): RecipeBookCategory {

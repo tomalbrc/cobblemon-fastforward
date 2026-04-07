@@ -8,6 +8,8 @@
 
 package com.cobblemon.mod.common.item.crafting
 
+import com.cobblemon.mod.common.CobblemonItems
+import com.cobblemon.mod.common.CobblemonRecipeCategories
 import com.cobblemon.mod.common.CobblemonRecipeSerializers
 import com.cobblemon.mod.common.CobblemonRecipeTypes
 import com.cobblemon.mod.common.api.tags.CobblemonItemTags
@@ -36,6 +38,10 @@ import net.minecraft.world.item.crafting.RecipeBookCategories
 import net.minecraft.world.item.crafting.RecipeBookCategory
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.ShapedRecipePattern
+import net.minecraft.world.item.crafting.display.RecipeDisplay
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay
+import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 
 class CookingPotRecipe(
@@ -47,18 +53,25 @@ class CookingPotRecipe(
     override val seasoningProcessors: List<SeasoningProcessor>
 ) : CookingPotRecipeBase {
     override fun getType() = CobblemonRecipeTypes.COOKING_POT_COOKING
-    override fun placementInfo(): PlacementInfo? {
-        // TODO: 1.21.4 test
+    override fun placementInfo(): PlacementInfo {
         return PlacementInfo.createFromOptionals(pattern.ingredients())
     }
 
-    override fun recipeBookCategory(): RecipeBookCategory {
-        return RecipeBookCategories.CAMPFIRE
+    override fun display(): List<RecipeDisplay> {
+        return listOf(ShapedCraftingRecipeDisplay(3, 3, pattern.ingredients().map { SlotDisplay.Composite(it.get().items().toList().map { SlotDisplay.ItemSlotDisplay(it) }) }, SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
     }
 
-    //override fun canCraftInDimensions(width: Int, height: Int) = true
+    override fun recipeBookCategory(): RecipeBookCategory {
+        return when (this.category) {
+            CookingPotBookCategory.MISC -> CobblemonRecipeCategories.COOKING_POT_MISC
+            CookingPotBookCategory.FOODS -> CobblemonRecipeCategories.COOKING_POT_FOODS
+            CookingPotBookCategory.MEDICINES -> CobblemonRecipeCategories.COOKING_POT_MEDICINES
+            CookingPotBookCategory.COMPLEX_DISHES -> CobblemonRecipeCategories.COOKING_POT_COMPLEX_DISHES
+        }
+    }
+
     override fun getSerializer() = CobblemonRecipeSerializers.COOKING_POT_COOKING
-    //override fun getIngredients(): NonNullList<Ingredient> = this.pattern.ingredients()
+
     override fun matches(input: CraftingInput, level: Level): Boolean {
         // Create a filtered CraftingInput with only slots 1-9
         val filteredItems = (0..8).mapNotNull { index ->
@@ -80,7 +93,7 @@ class CookingPotRecipe(
                     Codec.STRING.optionalFieldOf("group", "").forGetter { recipe -> recipe.group() },
                     CookingPotBookCategory.CODEC.fieldOf("category").orElse(CookingPotBookCategory.MISC).forGetter { recipe -> recipe.category },
                     TagKey.codec(Registries.ITEM).fieldOf("seasoningTag").orElse(CobblemonItemTags.EMPTY).forGetter { recipe -> recipe.seasoningTag },
-                    createByStringCodec<SeasoningProcessor>(
+                    createByStringCodec(
                         { SeasoningProcessor.processors[it] },
                         { it.type },
                         { "Unknown seasoning processor: $it" }

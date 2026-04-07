@@ -97,10 +97,6 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
         }
     }
 
-    override fun broadcastChanges() {
-        super.broadcastChanges()
-    }
-
     override fun handlePlacement(
         placeAll: Boolean,
         bl2: Boolean,
@@ -134,11 +130,7 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
             throw IllegalArgumentException("Unsupported recipe type: ${recipeValue::class.java.name}")
         }
         // TODO: 1.21.4
-        return RecipeBookMenu.PostPlaceAction.NOTHING
-    }
-
-    override fun removed(player: Player) {
-        super.removed(player)
+        return RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE
     }
 
     private fun recalculateRecipe() {

@@ -10,12 +10,9 @@ package com.cobblemon.mod.common.client.render.color
 
 import com.cobblemon.mod.common.CobblemonItemComponents
 import com.cobblemon.mod.common.api.cooking.getColourMixFromRideStatBoosts
-import com.cobblemon.mod.common.client.pot.CookingQuality
 import com.mojang.serialization.MapCodec
-import net.minecraft.ChatFormatting
 import net.minecraft.client.color.item.ItemTintSource
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.util.ARGB
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 

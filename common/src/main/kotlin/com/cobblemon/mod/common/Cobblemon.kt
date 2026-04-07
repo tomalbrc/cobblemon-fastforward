@@ -182,6 +182,9 @@ object Cobblemon {
             this.LOGGER.info("  - Branch: ${CobblemonBuildDetails.BRANCH}")
         }
 
+        // Start up the data provider.
+        CobblemonDataProvider.registerDefaults()
+
         implementation.registerRecipeSerializers()
         implementation.registerRecipeTypes()
         implementation.registerPermissionValidator()
@@ -213,6 +216,7 @@ object Cobblemon {
 
         this.loadConfig()
 //        CobblemonBlockPredicates.touch()
+        CobblemonRecipeCategories.register()
         CobblemonOrePlacedFeatures.register()
         CobblemonPlacedFeatures.register()
         this.registerArgumentTypes()
@@ -291,8 +295,6 @@ object Cobblemon {
     fun initialize() {
         showdownThread.launch()
 
-        // Start up the data provider.
-        CobblemonDataProvider.registerDefaults()
 
         SHINY_ASPECT.register()
         GENDER_ASPECT.register()

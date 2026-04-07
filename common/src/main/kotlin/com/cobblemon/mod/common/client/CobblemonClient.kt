@@ -51,6 +51,7 @@ import com.cobblemon.mod.common.entity.boat.CobblemonBoatType
 import com.cobblemon.mod.common.entity.pokemon.PokemonEntity
 import com.cobblemon.mod.common.platform.events.PlatformEvents
 import com.cobblemon.mod.common.pokedex.scanner.PokedexUsageContext
+import com.cobblemon.mod.common.util.cobblemonResource
 import com.cobblemon.mod.common.util.isLookingAt
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
@@ -414,11 +415,11 @@ object CobblemonClient {
     }
 
     private fun registerItemColors() {
-        implementation.registerItemColors(AprijuiceItemColorProvider, *CobblemonItems.aprijuices.toTypedArray())
-        implementation.registerItemColors(PokeSnackItemColorProvider, CobblemonItems.POKE_SNACK, CobblemonItems.POKE_CAKE)
-        implementation.registerItemColors(PokeBaitItemColorProvider, CobblemonItems.POKE_BAIT)
-        implementation.registerItemColors(PonigiriItemColorProvider, CobblemonItems.PONIGIRI)
-        implementation.registerItemColors(SinisterTeaItemColorProvider, CobblemonItems.SINISTER_TEA)
+        implementation.registerItemColors(cobblemonResource("aprijuice"), AprijuiceItemColorProvider)
+        implementation.registerItemColors(cobblemonResource("pokesnack"), PokeSnackItemColorProvider)
+        implementation.registerItemColors(cobblemonResource("pokebait"), PokeBaitItemColorProvider)
+        implementation.registerItemColors(cobblemonResource("ponigiri"), PonigiriItemColorProvider)
+        implementation.registerItemColors(cobblemonResource("sinister_tea"), SinisterTeaItemColorProvider)
     }
 
     fun reloadCodedAssets(resourceManager: ResourceManager) {

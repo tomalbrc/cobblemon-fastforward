@@ -8,7 +8,11 @@
 
 package com.cobblemon.mod.fabric.mixin;
 
+import net.minecraft.client.gui.GuiSpriteManager;
+import net.minecraft.client.gui.screens.recipebook.FurnaceRecipeBookComponent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import org.spongepowered.asm.mixin.Mixin;
 
 // TODO: 1.21.4

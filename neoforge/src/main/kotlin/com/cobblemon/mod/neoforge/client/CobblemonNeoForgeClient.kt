@@ -25,9 +25,11 @@ import com.cobblemon.mod.common.particle.CobblemonParticles
 import com.cobblemon.mod.common.particle.SnowstormParticleType
 import com.cobblemon.mod.common.util.cobblemonResource
 import com.cobblemon.mod.common.util.isUsingPokedex
+import com.mojang.serialization.MapCodec
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
 import net.minecraft.client.color.item.ItemTintSource
+import net.minecraft.client.color.item.ItemTintSources
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.LayerDefinition
@@ -41,6 +43,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.client.renderer.entity.EntityRenderers
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.resources.PreparableReloadListener
 import net.minecraft.server.packs.resources.ReloadableResourceManager
 import net.minecraft.world.InteractionHand
@@ -58,11 +61,14 @@ import net.neoforged.neoforge.client.event.*
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers
 import net.neoforged.neoforge.common.NeoForge
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent
 import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.function.Supplier
 
 object CobblemonNeoForgeClient : CobblemonClientImplementation {
+    private val pendingTintSources = mutableMapOf<ResourceLocation, MapCodec<out ItemTintSource>>()
 
     fun init() {
         with(MOD_BUS) {
@@ -72,6 +78,7 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
             addListener(::register3dModels)
             addListener(::onRegisterReloadListener)
             addListener(::onShaderRegistration)
+            addListener(::onRegisterTintSources)
         }
         with(NeoForge.EVENT_BUS) {
             addListener(::onRenderGuiOverlayEvent)
@@ -93,7 +100,8 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
     }
 
     private fun onRegisterReloadListener(event: AddClientReloadListenersEvent) {
-        event.addListener(cobblemonResource("")) { preparationBarrier, resourceManager, executor, executor2 ->
+        resRel.forEach { event.addListener(cobblemonResource(UUID.randomUUID().toString()), it) }
+        event.addListener(cobblemonResource("reload")) { preparationBarrier, resourceManager, executor, executor2 ->
             val atlasFutures = mutableListOf<CompletableFuture<Void>>()
             CobblemonAtlases.atlases.forEach {
                 atlasFutures.add(it.reload(preparationBarrier, resourceManager, executor, executor2))
@@ -105,9 +113,17 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
         }
     }
 
+    private fun onRegisterTintSources(event: RegisterColorHandlersEvent.ItemTintSources) {
+        pendingTintSources.forEach { (id, codec) ->
+            event.register(id, codec)
+        }
+
+        pendingTintSources.clear()
+    }
+
     private fun onShaderRegistration(event: RegisterShadersEvent) {
-        event.registerShader(CobblemonShaders.PARTICLE_BLEND)
-        event.registerShader(CobblemonShaders.PARTICLE_CUTOUT)
+        //event.registerShader(CobblemonShaders.PARTICLE_BLEND)
+        //event.registerShader(CobblemonShaders.PARTICLE_CUTOUT)
     }
 
     override fun registerLayer(modelLayer: ModelLayerLocation, supplier: Supplier<LayerDefinition>) {
@@ -126,8 +142,8 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
     }
 
     @Suppress("DEPRECATION")
-    override fun registerItemColors(provider: ItemTintSource, vararg items: Item) {        // TODO: 1.21.4
-        //Minecraft.getInstance().itemColors.register(provider, *items)
+    override fun registerItemColors(id: ResourceLocation, provider: ItemTintSource) {
+        pendingTintSources[id] = provider.type()
     }
 
     @Suppress("DEPRECATION")
@@ -213,7 +229,9 @@ object CobblemonNeoForgeClient : CobblemonClientImplementation {
         }
     }
 
+    val resRel = mutableListOf<PreparableReloadListener>()
+
     internal fun registerResourceReloader(reloader: PreparableReloadListener) {
-        (Minecraft.getInstance().resourceManager as ReloadableResourceManager).registerReloadListener(reloader)
+        resRel += reloader
     }
 }

@@ -25,7 +25,7 @@ public class ScreenMixin {
     @WrapMethod(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, Operation<Void> original) {
         if (this instanceof CobblemonRenderable) {
-            original.call(guiGraphics, mouseX, mouseY, Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+            original.call(guiGraphics, mouseX, mouseY, Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks());
             return;
         }
         original.call(guiGraphics, mouseX, mouseY, partialTick);
@@ -34,7 +34,7 @@ public class ScreenMixin {
     @WrapMethod(method = "renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V")
     public void renderWithTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, Operation<Void> original) {
         if (this instanceof CobblemonRenderable) {
-            original.call(guiGraphics, mouseX, mouseY, Minecraft.getInstance().getTimer().getRealtimeDeltaTicks());
+            original.call(guiGraphics, mouseX, mouseY, Minecraft.getInstance().getDeltaTracker().getRealtimeDeltaTicks());
             return;
         }
         original.call(guiGraphics, mouseX, mouseY, partialTick);

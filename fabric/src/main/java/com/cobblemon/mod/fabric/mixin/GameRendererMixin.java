@@ -25,7 +25,7 @@ import java.io.IOException;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
     @Shadow @Final private Minecraft minecraft;
-    // TODO: 1.21.4
+
     @Inject(method = "preloadUiShader", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShaderManager;preloadForStartup(Lnet/minecraft/server/packs/resources/ResourceProvider;[Lnet/minecraft/client/renderer/ShaderProgram;)V", ordinal = 0))
     private void lodestone$registerShaders(ResourceProvider resourceProvider, CallbackInfo ci) throws ShaderManager.CompilationException, IOException {
         CobblemonShaders.INSTANCE.init();

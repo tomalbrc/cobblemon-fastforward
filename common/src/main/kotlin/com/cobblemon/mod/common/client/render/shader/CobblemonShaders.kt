@@ -22,13 +22,13 @@ object CobblemonShaders {
     val SHADERS_TO_REGISTER = mutableListOf<Pair<(ResourceProvider) -> ShaderRegistryData, Consumer<CompiledShaderProgram>>>()
 
     val PARTICLE_BLEND = ShaderProgram(
-        ResourceLocation.fromNamespaceAndPath("cobblemon", "particle_add"),
+        cobblemonResource("core/particle_add"),
         DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
         ShaderDefines.EMPTY
     )
 
     val PARTICLE_CUTOUT = ShaderProgram(
-        ResourceLocation.fromNamespaceAndPath("cobblemon", "particle_cutout"),
+        cobblemonResource("core/particle_cutout"),
         DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
         ShaderDefines.EMPTY
     )

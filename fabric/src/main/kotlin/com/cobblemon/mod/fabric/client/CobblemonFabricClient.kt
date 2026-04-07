@@ -40,6 +40,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper
 import net.minecraft.client.Minecraft
 import net.minecraft.client.color.block.BlockColor
 import net.minecraft.client.color.item.ItemTintSource
+import net.minecraft.client.color.item.ItemTintSources
 import net.minecraft.client.model.geom.ModelLayerLocation
 import net.minecraft.client.model.geom.builders.LayerDefinition
 import net.minecraft.client.particle.ParticleProvider
@@ -50,6 +51,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackType
 import net.minecraft.server.packs.resources.PreparableReloadListener
 import net.minecraft.server.packs.resources.ResourceManager
@@ -171,9 +173,8 @@ class CobblemonFabricClient: ClientModInitializer, CobblemonClientImplementation
         BlockRenderLayerMap.INSTANCE.putBlocks(layer, *blocks)
     }
 
-    override fun registerItemColors(provider: ItemTintSource, vararg items: Item) {
-        // TODO: 1.21.4 add to codec
-        //ColorProviderRegistry.ITEM.register(provider, *items)
+    override fun registerItemColors(id: ResourceLocation, provider: ItemTintSource) {
+        ItemTintSources.ID_MAPPER.put(id,provider.type())
     }
 
     override fun registerBlockColors(provider: BlockColor, vararg blocks: Block) {

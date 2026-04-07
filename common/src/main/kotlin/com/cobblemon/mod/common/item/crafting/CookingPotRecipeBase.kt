@@ -31,10 +31,6 @@ interface CookingPotRecipeBase : Recipe<CraftingInput> {
     override fun matches(input: CraftingInput, level: Level): Boolean
     fun category() = category
 
-    override fun display(): List<RecipeDisplay>? {
-        return listOf(ShapelessCraftingRecipeDisplay(listOf(), SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
-    }
-
     override fun assemble(input: CraftingInput, registries: HolderLookup.Provider): ItemStack {
         return result.copy()
     }

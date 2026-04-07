@@ -37,6 +37,8 @@ class CobblemonRecipeCategories {
             )
         }
 
+        public fun register() = Unit
+
         val customAggregateCategories: Map<RecipeBookCategory, List<RecipeBookCategory>> = mapOf(
             COOKING_POT_SEARCH to listOf(
                 COOKING_POT_FOODS, COOKING_POT_MISC, COOKING_POT_MEDICINES, COOKING_POT_COMPLEX_DISHES

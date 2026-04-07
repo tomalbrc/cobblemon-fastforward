@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
 import net.minecraft.client.renderer.entity.EntityRendererProvider
 import net.minecraft.core.particles.ParticleOptions
 import net.minecraft.core.particles.ParticleType
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.Item
@@ -36,7 +37,7 @@ interface CobblemonClientImplementation {
 
     fun registerBlockRenderType(layer: RenderType, vararg blocks: Block)
 
-    fun registerItemColors(provider: ItemTintSource, vararg items: Item)
+    fun registerItemColors(id: ResourceLocation, provider: ItemTintSource)
 
     fun registerBlockColors(provider: BlockColor, vararg blocks: Block)
 

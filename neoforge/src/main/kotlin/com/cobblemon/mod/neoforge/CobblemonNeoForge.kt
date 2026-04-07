@@ -9,14 +9,13 @@
 package com.cobblemon.mod.neoforge
 
 import com.cobblemon.mod.common.*
-import com.cobblemon.mod.common.CobblemonRecipeCategories.COOKING_POT_COMPLEX_DISHES
-import com.cobblemon.mod.common.CobblemonRecipeCategories.COOKING_POT_FOODS
-import com.cobblemon.mod.common.CobblemonRecipeCategories.COOKING_POT_MEDICINES
-import com.cobblemon.mod.common.CobblemonRecipeCategories.COOKING_POT_MISC
-import com.cobblemon.mod.common.CobblemonRecipeCategories.COOKING_POT_SEARCH
+import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_COMPLEX_DISHES
+import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_FOODS
+import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_MEDICINES
+import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_MISC
+import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_SEARCH
 import com.cobblemon.mod.common.advancement.CobblemonCriteria
 import com.cobblemon.mod.common.advancement.predicate.CobblemonEntitySubPredicates
-import com.cobblemon.mod.common.CobblemonMobEffects
 import com.cobblemon.mod.common.api.net.serializers.*
 import com.cobblemon.mod.common.item.group.CobblemonItemGroups
 import com.cobblemon.mod.common.loot.LootInjector
@@ -70,7 +69,7 @@ import net.neoforged.fml.ModList
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.fml.loading.FMLEnvironment
-import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent
+import net.neoforged.neoforge.client.event.RegisterRecipeBookSearchCategoriesEvent
 import net.neoforged.neoforge.common.ItemAbilities
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.common.NeoForgeMod
@@ -96,7 +95,7 @@ class CobblemonNeoForge : CobblemonImplementation {
     private val hasBeenSynced = hashSetOf<UUID>()
 
     private val commandArgumentTypes = DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, Cobblemon.MODID)
-    private val reloadableResources = arrayListOf<PreparableReloadListener>()
+    private val reloadableResources = mutableMapOf<ResourceLocation, PreparableReloadListener>()
     private val queuedWork = arrayListOf<() -> Unit>()
 
     override val networkManager = CobblemonNeoForgeNetworkManager
@@ -440,14 +439,14 @@ class CobblemonNeoForge : CobblemonImplementation {
 
     override fun registerResourceReloader(identifier: ResourceLocation, reloader: PreparableReloadListener, type: PackType, dependencies: Collection<ResourceLocation>) {
         if (type == PackType.SERVER_DATA) {
-            this.reloadableResources += reloader
+            this.reloadableResources[identifier] = reloader
         }
         else {
             CobblemonNeoForgeClient.registerResourceReloader(reloader)
         }
     }
 
-    private fun onReload(e: AddReloadListenerEvent) {
+    private fun onReload(e: AddServerReloadListenersEvent) {
         this.reloadableResources.forEach(e::addListener)
     }
 
@@ -485,17 +484,19 @@ class CobblemonNeoForge : CobblemonImplementation {
         }
     }
 
-    private fun loadRecipeCategory(e: RegisterRecipeBookCategoriesEvent) {
-        e.registerBookCategories(CobblemonRecipeBookTypes.COOKING_POT, listOf(
-            COOKING_POT_SEARCH.toVanillaCategory(),
-            COOKING_POT_FOODS.toVanillaCategory(),
-            COOKING_POT_MISC.toVanillaCategory(),
-            COOKING_POT_MEDICINES.toVanillaCategory(),
-            COOKING_POT_COMPLEX_DISHES.toVanillaCategory()
-        ))
-        CobblemonRecipeCategories.customAggregateCategories.forEach { bookType ->
-            e.registerAggregateCategory(bookType.key, bookType.value)
-        }
+    private fun loadRecipeCategory(e: RegisterRecipeBookSearchCategoriesEvent) {
+        // TODO: 1.21.4
+        //e.register(CobblemonRecipeBookTypes.COOKING_POT,
+        //    COOKING_POT_SEARCH,
+        //    COOKING_POT_FOODS,
+        //    COOKING_POT_MISC,
+        //    COOKING_POT_MEDICINES,
+        //    COOKING_POT_COMPLEX_DISHES
+        //)
+
+        //CobblemonRecipeCategories.customAggregateCategories.forEach { (key, value) ->
+        //    e.register(key, *value.toTypedArray())
+        //}
     }
 
     private fun onLootTableLoad(e: LootTableLoadEvent) {
