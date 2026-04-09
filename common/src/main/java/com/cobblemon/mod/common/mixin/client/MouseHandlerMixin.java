@@ -42,7 +42,6 @@ import static net.minecraft.util.Mth.lerp;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
-    // TODO: 1.21.4
     @Shadow @Final private ScrollWheelHandler scrollWheelHandler;
     @Shadow @Final private Minecraft minecraft;
 
@@ -67,7 +66,6 @@ public abstract class MouseHandlerMixin {
     @Shadow private double ypos;
     @Unique private double cobblemon$timeDelta;
 
-    // TODO: 1.21.4
     @Inject(
             method = "onScroll",
             at = @At(
@@ -96,7 +94,6 @@ public abstract class MouseHandlerMixin {
         }
     }
 
-    // TODO: 1.21.4 test
     @Inject(
         method = "onScroll",
         at = @At(

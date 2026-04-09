@@ -396,7 +396,6 @@ object CobblemonClient {
 
     private fun registerEntityRenderers() {
         LOGGER.info("Registering Pokémon renderer")
-        // TODO: 1.21.4
         this.implementation.registerEntityRenderer(CobblemonEntities.POKEMON, ::PokemonRenderer)
         LOGGER.info("Registering PokéBall renderer")
         this.implementation.registerEntityRenderer(CobblemonEntities.EMPTY_POKEBALL, ::PokeBallRenderer)

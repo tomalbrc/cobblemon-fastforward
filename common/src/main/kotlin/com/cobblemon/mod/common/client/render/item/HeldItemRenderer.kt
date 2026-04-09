@@ -73,8 +73,6 @@ class HeldItemRenderer {
         if (item.isEmpty || !state.locatorStates.containsKey(targetLocator)) return
 
         poseStack.pushPose()
-        // TODO: 1.21.4
-        //RenderSystem.applyModelViewMatrix()
 
         displayContext = state.currentModel?.getLocatorDisplayContext(targetLocator)?:
             if ((item.`is`(WEARABLE_FACE_ITEMS) && targetLocator==ITEM_FACE) || (item.`is`(WEARABLE_HAT_ITEMS) && targetLocator== ITEM_HAT)) ItemDisplayContext.HEAD

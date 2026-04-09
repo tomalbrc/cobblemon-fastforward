@@ -31,7 +31,7 @@ object MountedLivingEntityRenderer {
         partialTicks: Float,
         i: Float
     ) {
-        if (renderState.getStateValue(RenderStateKeys.VEHICLE)?.vehicle !is Rideable) return
+        if (renderState.getStateValue(RenderStateKeys.VEHICLE) !is Rideable) return
         val matrix = stack.last().pose()
         val delegate = pokemon.delegate as PokemonClientDelegate
         val entity = renderState.getStateValue(RenderStateKeys.ENTITY)?: return

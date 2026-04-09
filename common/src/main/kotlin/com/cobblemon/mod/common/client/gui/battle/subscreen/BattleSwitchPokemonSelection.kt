@@ -268,13 +268,16 @@ class BattleSwitchPokemonSelection(
                 // Held Item
                 val heldItem = pokemon.heldItemNoCopy()
                 if (!heldItem.isEmpty) {
-                    renderScaledGuiItemIcon(
-                        matrixStack = matrixStack,
-                        itemStack = heldItem,
-                        x = x + 81.0,
-                        y = y + 11.0,
-                        scale = 0.5
-                    )
+                    context.drawSpecial() { buffer ->
+                        renderScaledGuiItemIcon(
+                            matrixStack = matrixStack,
+                            itemStack = heldItem,
+                            x = x + 81.0,
+                            y = y + 11.0,
+                            scale = 0.5,
+                            buffer = buffer
+                        )
+                    }
                 }
 
                 val textOpacity = if (isFainted || isCurrentlyInBattle) 0.7F else 1F

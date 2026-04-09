@@ -43,8 +43,10 @@ public class LivingEntityRendererMixin<T extends LivingEntity, S extends LivingE
     private void cobblemon$modifyRoll(S livingEntityRenderState, PoseStack poseStack, float f, float g, CallbackInfo ci) {
         if (livingEntityRenderState.getStateValue(RenderStateKeys.INSTANCE.getIS_PASSENGER()) == Boolean.TRUE) {
             var vehicle = livingEntityRenderState.getStateValue(RenderStateKeys.INSTANCE.getVEHICLE());
-            if (vehicle instanceof PokemonEntity pokemonEntity && livingEntityRenderState instanceof PokemonRenderState pokemonRenderState) {
-                MountedLivingEntityRenderer.INSTANCE.render(livingEntityRenderState, pokemonEntity, poseStack, livingEntityRenderState.walkAnimationPos, livingEntityRenderState.bodyRot, pokemonRenderState.partialTicks(), livingEntityRenderState.scale);
+            if (vehicle instanceof PokemonEntity pokemonEntity) {
+                var partial = livingEntityRenderState.getStateValue(RenderStateKeys.INSTANCE.getPARTIAL_TICKS());
+                if (partial == null) partial = 0f;
+                MountedLivingEntityRenderer.INSTANCE.render(livingEntityRenderState, pokemonEntity, poseStack, livingEntityRenderState.walkAnimationPos, livingEntityRenderState.bodyRot, partial, livingEntityRenderState.scale);
             }
         }
     }

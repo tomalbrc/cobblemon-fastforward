@@ -19,7 +19,6 @@ import com.cobblemon.mod.common.client.render.drawScaledTextJustifiedRight
 import com.cobblemon.mod.common.client.render.renderScaledGuiItemIcon
 import com.cobblemon.mod.common.util.itemRegistry
 import com.cobblemon.mod.common.util.lang
-import java.text.DecimalFormat
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -28,6 +27,7 @@ import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.ARGB
 import net.minecraft.util.Mth
 import net.minecraft.world.item.ItemStack
+import java.text.DecimalFormat
 
 class DropsScrollingWidget(val pX: Int, val pY: Int): ScrollingWidget<DropsScrollingWidget.DropWidgetEntry>(
     width = PokedexGUIConstants.HALF_OVERLAY_WIDTH - 2,
@@ -145,13 +145,17 @@ class DropsScrollingWidget(val pX: Int, val pY: Int): ScrollingWidget<DropsScrol
             context.pose().pushPose()
             context.pose().translate(0f, 0f, 100f)
             val itemStack = Minecraft.getInstance().player?.level()?.itemRegistry?.getValue(entry.item)?.defaultInstance ?: ItemStack.EMPTY
-            renderScaledGuiItemIcon(
-                itemStack = itemStack,
-                x = x.toDouble(),
-                y = y.toDouble(),
-                matrixStack = context.pose(),
-                scale = PokedexGUIConstants.SCALE.toDouble()
-            )
+
+            context.drawSpecial() { buffer ->
+                renderScaledGuiItemIcon(
+                    itemStack = itemStack,
+                    x = x.toDouble(),
+                    y = y.toDouble(),
+                    matrixStack = context.pose(),
+                    scale = PokedexGUIConstants.SCALE.toDouble(),
+                    buffer = buffer
+                )
+            }
             context.pose().pushPose()
 
             val min = entry.quantityRange?.min() ?: entry.quantity

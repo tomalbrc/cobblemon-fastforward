@@ -122,13 +122,17 @@ open class StorageSlot(
             // Held Item
             val heldItem = pokemon.heldItemNoCopy()
             if (!heldItem.isEmpty) {
-                renderScaledGuiItemIcon(
-                    itemStack = heldItem,
-                    x = posX + 16.0,
-                    y = posY + 16.0,
-                    scale = 0.5,
-                    matrixStack = matrices
-                )
+
+                context.drawSpecial() { buffer ->
+                    renderScaledGuiItemIcon(
+                        itemStack = heldItem,
+                        x = posX + 16.0,
+                        y = posY + 16.0,
+                        scale = 0.5,
+                        matrixStack = matrices,
+                        buffer = buffer
+                    )
+                }
             }
             matrices.popPose()
         }

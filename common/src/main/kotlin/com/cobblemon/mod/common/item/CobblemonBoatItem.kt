@@ -42,8 +42,8 @@ class CobblemonBoatItem(val boatType: CobblemonBoatType, val hasChest: Boolean, 
         if (hitResult.type != HitResult.Type.BLOCK) {
             return InteractionResult.PASS
         }
-        val boatEntity = this.createBoat(world, hitResult)
-        boatEntity.boatType = this.boatType
+        val boatEntity = this.createBoat(world, hitResult, this.boatType)
+        boatEntity.boatType = this.boatType // fixme: remove this line when possible
         boatEntity.yRot = user.yRot
         if (!world.noCollision(boatEntity, boatEntity.boundingBox)) {
             return InteractionResult.FAIL
@@ -57,11 +57,11 @@ class CobblemonBoatItem(val boatType: CobblemonBoatType, val hasChest: Boolean, 
         return InteractionResult.SUCCESS
     }
 
-    private fun createBoat(world: Level, hitResult: HitResult): CobblemonBoatEntity {
+    private fun createBoat(world: Level, hitResult: HitResult, type: CobblemonBoatType): CobblemonBoatEntity {
         if (this.hasChest) {
-            return CobblemonChestBoatEntity(world, hitResult.location.x, hitResult.location.y, hitResult.location.z)
+            return CobblemonChestBoatEntity(world, hitResult.location.x, hitResult.location.y, hitResult.location.z, type)
         }
-        return CobblemonBoatEntity(world, hitResult.location.x, hitResult.location.y, hitResult.location.z)
+        return CobblemonBoatEntity(world, hitResult.location.x, hitResult.location.y, hitResult.location.z, type)
     }
 
     companion object {

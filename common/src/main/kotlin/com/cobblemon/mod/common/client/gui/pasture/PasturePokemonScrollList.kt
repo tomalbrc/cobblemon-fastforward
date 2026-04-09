@@ -242,13 +242,16 @@ class PasturePokemonScrollList(
 
             val heldItem = pokemon.heldItem
             if (!heldItem.isEmpty) {
-                renderScaledGuiItemIcon(
-                    itemStack = heldItem,
-                    x = x + 23.5,
-                    y = y + 13.0,
-                    scale = 0.5,
-                    matrixStack = matrixStack
-                )
+                context.drawSpecial() { buffer ->
+                    renderScaledGuiItemIcon(
+                        itemStack = heldItem,
+                        x = x + 23.5,
+                        y = y + 13.0,
+                        scale = 0.5,
+                        matrixStack = matrixStack,
+                        buffer = buffer
+                    )
+                }
             }
 
             drawScaledTextJustifiedRight(

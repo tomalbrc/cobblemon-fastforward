@@ -65,7 +65,7 @@ object LegacyItemConditionWrapperAdapter : JsonDeserializer<ItemPredicate>, Json
                 { id ->
                     if (isTag) {
                         builder
-                            // TODO: 1.21.4
+                        // TODO: 1.21.4
                         //val tag = TagKey.create(Registries.ITEM, id)
                         //builder.of(BuiltInRegistries.ITEM, tag)
                     } else {

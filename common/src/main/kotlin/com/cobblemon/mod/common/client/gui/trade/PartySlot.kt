@@ -133,13 +133,16 @@ open class PartySlot(
             // Held Item
             val heldItem = pokemon.heldItem
             if (!heldItem.isEmpty) {
-                renderScaledGuiItemIcon(
-                    itemStack = heldItem,
-                    x = x + 16.0,
-                    y = y + 16.0,
-                    scale = 0.5,
-                    matrixStack = matrices
-                )
+                context.drawSpecial() { buffer ->
+                    renderScaledGuiItemIcon(
+                        itemStack = heldItem,
+                        x = x + 16.0,
+                        y = y + 16.0,
+                        scale = 0.5,
+                        matrixStack = matrices,
+                        buffer = buffer
+                    )
+                }
             }
         }
     }

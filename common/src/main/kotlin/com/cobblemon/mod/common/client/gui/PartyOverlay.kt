@@ -541,14 +541,17 @@ class PartyOverlay : Gui(Minecraft.getInstance()) {
                 // Held Item
                 val heldItem = pokemon.heldItemNoCopy()
                 if (!heldItem.isEmpty) {
-                    renderScaledGuiItemIcon(
-                        itemStack = heldItem,
-                        x = panelX + selectedOffsetX + 12.0,
-                        y = indexY + 14.0,
-                        scale = 0.5,
-                        matrixStack = matrices,
-                        zTranslation = 0.0F
-                    )
+                    context.drawSpecial() { buffer ->
+                        renderScaledGuiItemIcon(
+                            itemStack = heldItem,
+                            x = panelX + selectedOffsetX + 12.0,
+                            y = indexY + 14.0,
+                            scale = 0.5,
+                            matrixStack = matrices,
+                            zTranslation = 0.0F,
+                            buffer = buffer
+                        )
+                    }
                 }
             }
         }

@@ -34,13 +34,13 @@ import net.minecraft.world.level.storage.loot.LootTable
 import java.util.*
 
 @Suppress("unused")
-class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>, world: Level) :
-    CobblemonBoatEntity(entityType, world), HasCustomInventoryScreen, ContainerEntity {
+class CobblemonChestBoatEntity(entityType: EntityType<CobblemonChestBoatEntity>, world: Level, type: CobblemonBoatType = CobblemonBoatType.APRICORN) :
+    CobblemonBoatEntity(entityType, world, type), HasCustomInventoryScreen, ContainerEntity {
 
     constructor(world: Level) : this(CobblemonEntities.CHEST_BOAT, world)
 
     // This exists cause super passes in vanilla boat entity type
-    constructor(world: Level, x: Double, y: Double, z: Double) : this(CobblemonEntities.CHEST_BOAT, world) {
+    constructor(world: Level, x: Double, y: Double, z: Double, type: CobblemonBoatType) : this(CobblemonEntities.CHEST_BOAT, world, type) {
         this.setPos(x, y, z)
         this.xo = x
         this.yo = y

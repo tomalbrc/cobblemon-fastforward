@@ -15,7 +15,7 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.renderer.RenderType
-import net.minecraft.client.renderer.entity.layers.RenderLayer
+import net.minecraft.util.ARGB
 import net.minecraft.util.Mth
 
 abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
@@ -59,20 +59,20 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
             mouseX.toDouble(),
             mouseY.toDouble()
         ) else null
+
         val renderBackground = false
         if (renderBackground) {
-            // TODO: 1.21.4
-            //context.setColor(0.125f, 0.125f, 0.125f, 1.0f)
-            //context.blit(
-            //    Screen.MENU_BACKGROUND,
-            //    this.left,
-            //    this.y,
-            //    right.toFloat(),
-            //    (this.bottom + scrollAmount.toInt()).toFloat(),
-            //    this.right - this.left,
-            //    this.bottom - this.y, 32, 32
-            //)
-            //context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
+            val color = ARGB.colorFromFloat(1.0f, 0.125f, 0.125f, 0.125f)
+            context.blit(
+                RenderType::guiTextured,
+                Screen.MENU_BACKGROUND,
+                this.left,
+                this.y,
+                right.toFloat(),
+                (this.bottom + scrollAmount().toInt()).toFloat(),
+                this.right - this.left,
+                this.bottom - this.y, 32, 32, color
+            )
         }
 
         val l1 = this.rowLeft
@@ -119,24 +119,34 @@ abstract class ScrollingWidget<T : ObjectSelectionList.Entry<T>>(
     }
 
     open fun renderHorizontalShadows(context: GuiGraphics, mouseX: Int, mouseY: Int, delta: Float){
-        //context.setColor(0.25f, 0.25f, 0.25f, 1.0f)
-        //context.blit(
-        //    Screen.MENU_BACKGROUND,
-        //    this.left, 0, 0.0f, 0.0f,
-        //    this.width,
-        //    this.y, 32, 32
-        //)
-        // TODO: 1.21.4
-        //context.blit(
-        //    RenderType.guiOverlay(),
-        //    Screen.MENU_BACKGROUND,
-        //    this.left,
-        //    this.bottom, 0.0f,
-        //    bottom.toFloat(),
-        //    this.width,
-        //    this.height - this.bottom, 32, 32
-        //)
-        //context.setColor(1.0f, 1.0f, 1.0f, 1.0f)
+        val color = ARGB.colorFromFloat(1.0f,0.25f,0.25f, 0.25f);
+
+        context.blit(
+            RenderType::guiTextured,
+            Screen.MENU_BACKGROUND,
+            this.left, 0, 0.0f, 0.0f,
+            this.width,
+            this.y, 32, 32, color
+        )
+        context.blit(
+            RenderType::guiTextured,
+            Screen.MENU_BACKGROUND,
+            this.left, 0, 0.0f, 0.0f,
+            this.width,
+            this.y, 32, 32, color
+        )
+
+        val color2 = ARGB.colorFromFloat(1.0f, 1.0f, 1.0f, 1.0f)
+        context.blit(
+            RenderType::guiTextured,
+            Screen.MENU_BACKGROUND,
+            this.left,
+            this.bottom, 0.0f,
+            bottom.toFloat(),
+            this.width,
+            this.height - this.bottom, 32, 32, color2
+        )
+
         context.fillGradient(
             RenderType.guiOverlay(),
             this.left,

@@ -30,7 +30,6 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.sounds.SoundManager
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemStack
 import org.joml.Quaternionf
@@ -194,13 +193,16 @@ class PartySlotButton(
 
         // Held Item
         if (!heldItem.isEmpty) {
-            renderScaledGuiItemIcon(
-                itemStack = heldItem,
-                x = x + 14.0,
-                y = y + 9.5,
-                scale = 0.5,
-                matrixStack = matrices
-            )
+            context.drawSpecial() { buffer ->
+                renderScaledGuiItemIcon(
+                    itemStack = heldItem,
+                    x = x + 14.0,
+                    y = y + 9.5,
+                    scale = 0.5,
+                    matrixStack = matrices,
+                    buffer = buffer
+                )
+            }
         }
 
         // Hover Text

@@ -9,11 +9,6 @@
 package com.cobblemon.mod.neoforge
 
 import com.cobblemon.mod.common.*
-import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_COMPLEX_DISHES
-import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_FOODS
-import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_MEDICINES
-import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_MISC
-import com.cobblemon.mod.common.CobblemonRecipeCategories.Companion.COOKING_POT_SEARCH
 import com.cobblemon.mod.common.advancement.CobblemonCriteria
 import com.cobblemon.mod.common.advancement.predicate.CobblemonEntitySubPredicates
 import com.cobblemon.mod.common.api.net.serializers.*
@@ -485,18 +480,7 @@ class CobblemonNeoForge : CobblemonImplementation {
     }
 
     private fun loadRecipeCategory(e: RegisterRecipeBookSearchCategoriesEvent) {
-        // TODO: 1.21.4
-        //e.register(CobblemonRecipeBookTypes.COOKING_POT,
-        //    COOKING_POT_SEARCH,
-        //    COOKING_POT_FOODS,
-        //    COOKING_POT_MISC,
-        //    COOKING_POT_MEDICINES,
-        //    COOKING_POT_COMPLEX_DISHES
-        //)
-
-        //CobblemonRecipeCategories.customAggregateCategories.forEach { (key, value) ->
-        //    e.register(key, *value.toTypedArray())
-        //}
+        e.register(CobblemonRecipeBookTypes.COOKING_POT_SEARCH)
     }
 
     private fun onLootTableLoad(e: LootTableLoadEvent) {

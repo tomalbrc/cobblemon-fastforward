@@ -112,7 +112,7 @@ class SaccharineLogSlatheredBlock(properties: Properties) : HorizontalDirectiona
     ) {
         val facingDirection = state.getValue(FACING)
         val targetPos = pos.relative(facingDirection)
-// TODO: 1.21.4
+
         if (pos == targetPos) {
             val fluidState = level.getFluidState(targetPos)
             // Revert log to non-honey block if touching fluid

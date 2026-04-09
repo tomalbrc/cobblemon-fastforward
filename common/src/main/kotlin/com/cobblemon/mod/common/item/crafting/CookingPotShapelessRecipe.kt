@@ -34,8 +34,6 @@ import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay
 import net.minecraft.world.item.crafting.display.SlotDisplay
 import net.minecraft.world.level.Level
 
-// TODO: 1.21.4
-// everything
 class CookingPotShapelessRecipe(
     override val groupName: String,
     override val category: CookingPotBookCategory,
@@ -51,7 +49,7 @@ class CookingPotShapelessRecipe(
     }
 
     override fun display(): List<RecipeDisplay> {
-        return listOf(ShapelessCraftingRecipeDisplay(listOf(), SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
+        return listOf(ShapelessCraftingRecipeDisplay(ingredients.map { it.display() }, SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
     }
 
     override fun recipeBookCategory(): RecipeBookCategory {

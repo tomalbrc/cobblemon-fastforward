@@ -57,7 +57,6 @@ class CobblemonToast(
         return nextVisibility
     }
 
-    // TODO: 1.21.4
     override fun update(toastManager: ToastManager, l: Long) {
 
     }

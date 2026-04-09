@@ -140,6 +140,7 @@ transitive-accessible field net/minecraft/client/gui/screens/recipebook/RecipeBo
 transitive-accessible field net/minecraft/client/gui/screens/recipebook/RecipeBookComponent menu Lnet/minecraft/world/inventory/RecipeBookMenu;
 transitive-accessible method net/minecraft/client/gui/screens/recipebook/GhostSlots setResult (Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/util/context/ContextMap;Lnet/minecraft/world/item/crafting/display/SlotDisplay;)V
 transitive-accessible method net/minecraft/client/gui/screens/recipebook/GhostSlots setInput (Lnet/minecraft/world/inventory/Slot;Lnet/minecraft/util/context/ContextMap;Lnet/minecraft/world/item/crafting/display/SlotDisplay;)V
+transitive-accessible method net/minecraft/client/gui/screens/recipebook/SearchRecipeBookCategory <init> ([Lnet/minecraft/world/item/crafting/RecipeBookCategory;)V
 
 accessible method net/minecraft/world/level/block/AbstractCandleBlock addParticlesAndSound (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/RandomSource;)V
 
@@ -161,5 +162,7 @@ extendable method net/minecraft/world/entity/LivingEntity handleRelativeFriction
 accessible method net/minecraft/world/level/block/ButtonBlock <init> (Lnet/minecraft/world/level/block/state/properties/BlockSetType;ILnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V
 
 extendable method net/minecraft/client/model/Model renderToBuffer (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V
+accessible field net/minecraft/client/renderer/entity/ItemRenderer resolver Lnet/minecraft/client/renderer/item/ItemModelResolver;
+accessible field net/minecraft/client/renderer/entity/ItemRenderer scratchItemStackRenderState Lnet/minecraft/client/renderer/item/ItemStackRenderState;
 accessible field net/minecraft/client/ScrollWheelHandler accumulatedScrollY D
 accessible field net/minecraft/client/ScrollWheelHandler accumulatedScrollX D

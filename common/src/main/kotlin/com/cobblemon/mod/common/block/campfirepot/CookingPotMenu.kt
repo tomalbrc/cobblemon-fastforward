@@ -15,6 +15,7 @@ import com.cobblemon.mod.common.api.cooking.Seasonings
 import com.cobblemon.mod.common.block.entity.CampfireBlockEntity
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipe
 import com.cobblemon.mod.common.item.crafting.CookingPotRecipeBase
+import net.minecraft.recipebook.ServerPlaceRecipe
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Inventory
@@ -22,12 +23,10 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.player.StackedItemContents
 import net.minecraft.world.inventory.*
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.crafting.CraftingInput
-import net.minecraft.world.item.crafting.RecipeHolder
-import net.minecraft.world.item.crafting.RecipeManager
-import net.minecraft.world.item.crafting.RecipeType
+import net.minecraft.world.item.crafting.*
 import net.minecraft.world.level.Level
 import java.util.*
+import java.util.function.Consumer
 
 class CookingPotMenu : RecipeBookMenu, ContainerListener {
     private val player: Player
@@ -113,24 +112,35 @@ class CookingPotMenu : RecipeBookMenu, ContainerListener {
             val seasoningSlots = CampfireBlockEntity.SEASONING_SLOTS
             val preservedSeasonings = seasoningSlots.map { container.getItem(it).copy() }
 
-            // TODO: 1.21.4
-            //ServerPlaceRecipe.placeRecipe<>(this, 3, 3, )
-            //this.handlePlacement()
-            //try {
-            //    val serverPlaceRecipe = ServerPlaceRecipe(this)
-            //    serverPlaceRecipe.recipeClicked(player, castedRecipe, placeAll)
-            //} finally {
-            //    this.finishPlacingRecipe(castedRecipe)
-            //}
+            val list = (1..9).toList().map { this.getSlot(it) }
+            val ret = ServerPlaceRecipe.placeRecipe(object :
+                ServerPlaceRecipe.CraftingMenuAccess<CookingPotRecipeBase> {
+                override fun fillCraftSlotsStackedContents(stackedItemContents: StackedItemContents) {
+                    this@CookingPotMenu.fillCraftSlotsStackedContents(stackedItemContents)
+                }
+
+                override fun clearCraftingContent() {
+                    list.forEach { slot: Slot -> slot.set(ItemStack.EMPTY) }
+                }
+
+                override fun recipeMatches(recipeHolder: RecipeHolder<CookingPotRecipeBase>): Boolean {
+                    return (recipeHolder.value() as CookingPotRecipeBase).matches(
+                        CraftingInput.of(
+                            3, 3,
+                            container.items
+                        ), serverLevel
+                    )
+                }
+            }, 3, 3, list, list, inventory, castedRecipe, placeAll, bl2)
 
             seasoningSlots.forEachIndexed { index, slot ->
                 container.setItem(slot, preservedSeasonings[index])
             }
+
+            return ret
         } else {
             throw IllegalArgumentException("Unsupported recipe type: ${recipeValue::class.java.name}")
         }
-        // TODO: 1.21.4
-        return RecipeBookMenu.PostPlaceAction.PLACE_GHOST_RECIPE
     }
 
     private fun recalculateRecipe() {

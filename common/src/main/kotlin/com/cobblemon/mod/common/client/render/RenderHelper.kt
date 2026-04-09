@@ -20,57 +20,110 @@ import com.mojang.blaze3d.vertex.VertexConsumer
 import com.mojang.math.Axis
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.renderer.LightTexture
 import net.minecraft.client.renderer.MultiBufferSource
 import net.minecraft.client.renderer.RenderType
+import net.minecraft.client.renderer.entity.ItemRenderer
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.renderer.texture.TextureAtlas
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 
-fun renderScaledGuiItemIcon(itemStack: ItemStack, x: Double, y: Double, scale: Double = 1.0, zTranslation: Float = 100.0F, matrixStack: PoseStack? = null) {
-    //val itemRenderer = Minecraft.getInstance().itemRenderer
-    //val textureManager = Minecraft.getInstance().textureManager
-    //val model = itemRenderer.getModel(itemStack, null, null, 0)
-//
-    //textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false)
-    //RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS)
-    //RenderSystem.enableBlend()
-    //RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
-    //RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
-    ////TODO Make sure this doesnt break anything
-    //val modelViewStack = matrixStack ?: PoseStack()
-    //modelViewStack.pushPose()
-    //modelViewStack.translate(x, y, (zTranslation + 0).toDouble())
-    //modelViewStack.translate(8.0 * scale, 8.0 * scale, 0.0)
-    //modelViewStack.scale(1.0F, -1.0F, 1.0F)
-    //modelViewStack.scale(16.0F * scale.toFloat(), 16.0F * scale.toFloat(), 16.0F * scale.toFloat())
-    //RenderSystem.applyModelViewMatrix()
-//
-    //val stack = matrixStack ?: PoseStack()
-    //val immediate = Minecraft.getInstance().renderBuffers().bufferSource()
-    //val bl = !model.usesBlockLight()
-    //if (bl) Lighting.setupForFlatItems()
-//
-    //itemRenderer.render(
-    //    itemStack,
-    //    ItemDisplayContext.GUI,
-    //    false,
-    //    stack,
-    //    immediate,
-    //    15728880,
-    //    OverlayTexture.NO_OVERLAY,
-    //    model
-    //)
-//
-    //immediate.endBatch()
-    //RenderSystem.enableDepthTest()
-    //if (bl) Lighting.setupFor3DItems()
-//
-    //modelViewStack.popPose()
-    //RenderSystem.applyModelViewMatrix()
+fun renderStatic(
+    renderer: ItemRenderer,
+    stack: ItemStack,
+    displayContext: ItemDisplayContext,
+    combinedLight: Int,
+    combinedOverlay: Int,
+    poseStack: PoseStack,
+    bufferSource: MultiBufferSource,
+    level: Level?,
+    seed: Int
+) {
+    renderStatic(
+        renderer,
+        null,
+        stack,
+        displayContext,
+        false,
+        poseStack,
+        bufferSource,
+        level,
+        combinedLight,
+        combinedOverlay,
+        seed
+    )
+}
+
+fun renderStatic(
+    renderer: ItemRenderer,
+    entity: LivingEntity?,
+    itemStack: ItemStack,
+    diplayContext: ItemDisplayContext,
+    leftHand: Boolean,
+    poseStack: PoseStack,
+    bufferSource: MultiBufferSource,
+    level: Level?,
+    combinedLight: Int,
+    combinedOverlay: Int,
+    seed: Int
+) {
+    renderer.resolver.updateForTopItem(
+        renderer.scratchItemStackRenderState,
+        itemStack,
+        diplayContext,
+        leftHand,
+        level,
+        entity,
+        seed
+    )
+    val bl = !renderer.scratchItemStackRenderState.usesBlockLight()
+    if (bl) Lighting.setupForFlatItems()
+    renderer.scratchItemStackRenderState.render(poseStack, bufferSource, combinedLight, combinedOverlay)
+    if (bl) Lighting.setupFor3DItems()
+}
+
+fun renderScaledGuiItemIcon(itemStack: ItemStack, x: Double, y: Double, scale: Double = 1.0, zTranslation: Float = 100.0F, matrixStack: PoseStack? = null, buffer: MultiBufferSource) {
+    val itemRenderer = Minecraft.getInstance().itemRenderer
+    val textureManager = Minecraft.getInstance().textureManager
+
+    textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false)
+    RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS)
+    RenderSystem.enableBlend()
+    RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA)
+    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F)
+    //TODO Make sure this doesnt break anything
+    val modelViewStack = matrixStack ?: PoseStack()
+    modelViewStack.pushPose()
+    modelViewStack.translate(x, y, (zTranslation + 0).toDouble())
+    modelViewStack.translate(8.0 * scale, 8.0 * scale, 0.0)
+    modelViewStack.scale(1.0F, -1.0F, 1.0F)
+    modelViewStack.scale(16.0F * scale.toFloat(), 16.0F * scale.toFloat(), 16.0F * scale.toFloat())
+
+    val stack = matrixStack ?: PoseStack()
+    val immediate = Minecraft.getInstance().renderBuffers().bufferSource()
+
+    renderStatic(
+        itemRenderer,
+        itemStack,
+        ItemDisplayContext.GUI,
+        LightTexture.FULL_BRIGHT,
+        OverlayTexture.NO_OVERLAY,
+        stack,
+        buffer,
+        null,
+        0
+    )
+
+    immediate.endBatch()
+    RenderSystem.enableDepthTest()
+
+    modelViewStack.popPose()
 }
 
 fun getDepletableRedGreen(

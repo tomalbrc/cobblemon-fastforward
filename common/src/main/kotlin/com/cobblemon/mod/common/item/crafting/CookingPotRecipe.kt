@@ -21,6 +21,7 @@ import com.cobblemon.mod.common.util.writeString
 import com.mojang.serialization.Codec
 import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory
 import net.minecraft.core.NonNullList
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -58,7 +59,7 @@ class CookingPotRecipe(
     }
 
     override fun display(): List<RecipeDisplay> {
-        return listOf(ShapedCraftingRecipeDisplay(3, 3, pattern.ingredients().map { SlotDisplay.Composite(it.get().items().toList().map { SlotDisplay.ItemSlotDisplay(it) }) }, SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
+        return listOf(ShapedCraftingRecipeDisplay(3, 3, pattern.ingredients().filter { it.isPresent }.map { it.get().display() }, SlotDisplay.ItemStackSlotDisplay(this.result), SlotDisplay.ItemSlotDisplay(CobblemonItems.CAMPFIRE_POT_RED)))
     }
 
     override fun recipeBookCategory(): RecipeBookCategory {

@@ -207,13 +207,16 @@ class PartySlotWidget(
             // Held Item
             val heldItem = slotPokemon.heldItemNoCopy()
             if (!heldItem.isEmpty) {
-                renderScaledGuiItemIcon(
-                    itemStack = heldItem,
-                    x = x + 14.0,
-                    y = y + 9.5,
-                    scale = 0.5,
-                    matrixStack = matrices
-                )
+                context.drawSpecial() { buffer ->
+                    renderScaledGuiItemIcon(
+                        itemStack = heldItem,
+                        x = x + 14.0,
+                        y = y + 9.5,
+                        scale = 0.5,
+                        matrixStack = matrices,
+                        buffer = buffer
+                    )
+                }
             }
         }
     }

@@ -11,6 +11,7 @@ package com.cobblemon.mod.common.client.gui.cookingpot
 import com.cobblemon.mod.common.Cobblemon
 import com.cobblemon.mod.common.CobblemonItems
 import com.cobblemon.mod.common.CobblemonNetwork.sendToServer
+import com.cobblemon.mod.common.CobblemonRecipeBookTypes
 import com.cobblemon.mod.common.CobblemonRecipeCategories
 import com.cobblemon.mod.common.api.gui.blitk
 import com.cobblemon.mod.common.block.campfirepot.CampfirePotColor
@@ -68,8 +69,7 @@ class CookingPotScreen(
         menu: CookingPotMenu,
         private val recipeFilterName: Component
     ) : RecipeBookComponent<CookingPotMenu>(menu, listOf(
-        //TabInfo(SearchRecipeBookCategory.FURNACE), // TODO: 1.21.4
-        TabInfo(Items.COMPASS, CobblemonRecipeCategories.COOKING_POT_SEARCH),
+        TabInfo(CobblemonRecipeBookTypes.COOKING_POT_SEARCH),
         TabInfo(CobblemonItems.LEEK_AND_POTATO_STEW, CobblemonRecipeCategories.COOKING_POT_FOODS),
         TabInfo(CobblemonItems.POTION, CobblemonRecipeCategories.COOKING_POT_MEDICINES),
         TabInfo(CobblemonItems.APRIJUICE_RED, CobblemonRecipeCategories.COOKING_POT_COMPLEX_DISHES),

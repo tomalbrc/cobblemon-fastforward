@@ -9,17 +9,14 @@
 package com.cobblemon.mod.common
 
 import com.cobblemon.mod.common.util.cobblemonResource
+import net.minecraft.client.gui.screens.recipebook.SearchRecipeBookCategory
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.inventory.RecipeBookType
 import net.minecraft.world.item.crafting.RecipeBookCategory
 
-// TODO: 1.21.4
 class CobblemonRecipeCategories {
     companion object {
-        @JvmField
-        val COOKING_POT_SEARCH = register("cooking_pot_search")
         @JvmField
         val COOKING_POT_FOODS = register("cooking_pot_foods")
         @JvmField
@@ -37,28 +34,14 @@ class CobblemonRecipeCategories {
             )
         }
 
-        public fun register() = Unit
-
-        val customAggregateCategories: Map<RecipeBookCategory, List<RecipeBookCategory>> = mapOf(
-            COOKING_POT_SEARCH to listOf(
-                COOKING_POT_FOODS, COOKING_POT_MISC, COOKING_POT_MEDICINES, COOKING_POT_COMPLEX_DISHES
-            )
-        )
-    }
-
-    var id: ResourceLocation
-
-    constructor(id: ResourceLocation) {
-        this.id = id
-    }
-
-    fun toVanillaCategory(): RecipeBookCategory? {
-        return BuiltInRegistries.RECIPE_BOOK_CATEGORY.getValue(this.id)
+        fun register() = Unit
     }
 }
 
-// TODO: 1.21.4
+// TODO: cleanup & neoforge Search enum
 object CobblemonRecipeBookTypes {
     const val COOKING_POT_NAME = "COBBLEMON_COOKING_POT"
     val COOKING_POT: RecipeBookType = RecipeBookType.valueOf(COOKING_POT_NAME)
+
+    val COOKING_POT_SEARCH = SearchRecipeBookCategory.valueOf("COBBLEMON_COOKING_POT_SEARCH");
 }
